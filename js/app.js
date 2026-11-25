@@ -182,7 +182,7 @@ window.App = {
     } else {
       this.showToast(
         FirebaseCloudService.isConnected
-          ? '☁️ المعرض متصل بقاعدة بيانات elite-showroom السحابية مباشر!'
+          ? 'متصل'
           : '💡 سجل دخول الإدارة لإدارة الاتصال السحابي.',
         'info'
       );

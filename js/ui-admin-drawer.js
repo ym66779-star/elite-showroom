@@ -104,7 +104,7 @@ const AdminDrawerUI = {
           </div>
           <span class="text-[10px] font-bold px-2.5 py-1 rounded-full inline-flex items-center gap-1.5 ${FirebaseCloudService.isConnected ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30' : 'bg-[#D4AF37]/15 text-[#D4AF37] border border-[#D4AF37]/30'}">
             ${UiIcons.get('cloud', 'w-3 h-3')}
-            <span>${FirebaseCloudService.isConnected ? 'سحابي حي' : 'محلي'}</span>
+            <span>${FirebaseCloudService.isConnected ? 'متصل' : 'محلي'}</span>
           </span>
         </div>
 
@@ -485,7 +485,7 @@ const AdminDrawerUI = {
             <div class="flex items-center justify-between">
               <h4 class="font-black text-sm text-blue-950 flex items-center gap-1.5">${UiIcons.get('cloud', 'w-4 h-4')}<span>الربط السحابي (elite-showroom)</span></h4>
               <span class="px-2.5 py-0.5 rounded-full font-black text-[10px] ${FirebaseCloudService.isConnected ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">
-                ${FirebaseCloudService.isConnected ? 'متصل الآن بـ Firestore ✓' : 'غير متصل'}
+                ${FirebaseCloudService.isConnected ? 'متصل' : 'غير متصل'}
               </span>
             </div>
             <p class="text-slate-500 leading-relaxed">تم تثبيت إعدادات مشروعك <b>elite-showroom</b> بشكل افتراضي. يقبل الحقل صيغة JSON أو كود JavaScript (<code class="font-mono">firebaseConfig</code>):</p>

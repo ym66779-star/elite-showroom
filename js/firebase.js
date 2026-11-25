@@ -131,7 +131,7 @@ class FirebaseCloudService {
       this.startRealtimeListeners();
 
       if (showNotification && window.App) {
-        App.showToast(`☁️ تم الاتصال بقاعدة بيانات ${configObj.projectId} بنجاح!`, 'success');
+        App.showToast('متصل', 'success');
       }
       return true;
     } catch (err) {
@@ -164,7 +164,7 @@ class FirebaseCloudService {
     if (dot && txt && badge) {
       if (this.isConnected) {
         dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
-        txt.textContent = 'متصل سحابياً';
+        txt.textContent = 'متصل';
         badge.className = 'bg-emerald-950/90 hover:bg-emerald-900 text-emerald-300 border border-emerald-500/40 text-[10px] px-2.5 py-0.5 rounded-full font-bold inline-flex items-center gap-1.5 cursor-pointer transition';
       } else {
         dot.className = 'w-2 h-2 rounded-full bg-amber-400';
