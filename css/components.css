@@ -5,8 +5,7 @@
 /* Glassmorphic Header — Crisp Platinum White (Light) / Deep Obsidian (Dark) */
 .luxury-header {
   background: rgba(255, 255, 255, 0.92);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
+  /* perf: backdrop-filter removed from the sticky header (92% opaque already) to avoid per-frame blur while scrolling */
   border-bottom: 1px solid #E2E8F0;
   color: #0F172A;
   box-shadow: 0 2px 18px -12px rgba(15, 23, 42, 0.12);
@@ -433,10 +432,14 @@ body.dark-mode .filter-pill.is-active {
   border-radius: 1.25rem;
   overflow: hidden;
   box-shadow: var(--shadow-card);
-  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s ease, border-color 0.25s ease;
+  /* perf: no box-shadow transition (repaints every frame); hover shadow applies instantly */
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
+  /* perf: skip layout/paint of off-screen cards */
+  content-visibility: auto;
+  contain-intrinsic-size: auto 430px;
 }
 
 .car-card:hover {
@@ -464,6 +467,16 @@ body.dark-mode .filter-pill.is-active {
   cursor: pointer;
 }
 
+/* perf: stop the infinite shimmer repaint once the image has loaded */
+.car-card-media.is-loaded {
+  animation: none;
+  background: #E8EDF3;
+}
+
+body.dark-mode .car-card-media.is-loaded {
+  background: #131823;
+}
+
 body.dark-mode .car-card-media {
   background: linear-gradient(90deg, #131823 25%, #1E293B 50%, #131823 75%);
   background-size: 200% 100%;
@@ -488,8 +501,7 @@ body.dark-mode .car-card-media {
   font-weight: 800;
   padding: 0.3rem 0.78rem;
   border-radius: 9999px;
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  /* perf: backdrop-filter removed (badge backgrounds are 86-94% opaque) */
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.16);
 }
 
@@ -518,9 +530,7 @@ body.dark-mode .car-card-media {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background: rgba(17, 24, 39, 0.6);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
+  background: rgba(17, 24, 39, 0.72); /* perf: slightly more opaque instead of backdrop blur */
   color: #F3F4F6;
   border: 1px solid rgba(255, 255, 255, 0.2);
   transition: all 0.2s ease;
@@ -678,8 +688,7 @@ body.dark-mode .details-action-pill.is-fav-active {
   background: rgba(255, 255, 255, 0.95);
   color: #475569;
   border-top: 1px solid #E2E8F0;
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  /* perf: backdrop-filter removed from fixed footer (95% opaque already) */
 }
 
 body.dark-mode .status-footer-bar {

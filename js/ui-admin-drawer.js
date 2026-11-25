@@ -463,7 +463,7 @@ const AdminDrawerUI = {
         : `<div class="grid grid-cols-1 md:grid-cols-2 gap-3">
             ${soldCars.map(c => `
               <div onclick="App.openSoldDetails('${escapeHtml(c.id)}')" class="bg-slate-50 p-3.5 rounded-2xl border border-emerald-200 flex gap-3 items-center cursor-pointer hover:bg-white transition">
-                <img src="${escapeHtml(c.imageUrl)}" onerror="this.src='${DEFAULT_CAR_IMAGE}'" class="w-20 h-16 object-cover rounded-xl shrink-0" />
+                <img loading="lazy" decoding="async" src="${escapeHtml(c.imageUrl)}" onerror="this.src='${DEFAULT_CAR_IMAGE}'" class="w-20 h-16 object-cover rounded-xl shrink-0" />
                 <div class="text-xs flex-grow">
                   <h4 class="font-black text-slate-900">${escapeHtml(c.brand)} ${escapeHtml(c.model)} (${c.year})</h4>
                   <p class="text-blue-900 font-black">${c.formattedPrice}</p>
@@ -627,7 +627,7 @@ const AdminDrawerUI = {
             ${cars.map(c => `
               <div class="bg-slate-50 p-3 rounded-2xl border flex justify-between items-center gap-3 text-xs">
                 <div onclick="App.openDetails('${escapeHtml(c.id)}')" class="flex gap-3 items-center cursor-pointer flex-grow">
-                  <img src="${escapeHtml(c.imageUrl)}" onerror="this.src='${DEFAULT_CAR_IMAGE}'" class="w-16 h-12 object-cover rounded-xl" />
+                  <img loading="lazy" decoding="async" src="${escapeHtml(c.imageUrl)}" onerror="this.src='${DEFAULT_CAR_IMAGE}'" class="w-16 h-12 object-cover rounded-xl" />
                   <div>
                     <h4 class="font-black text-slate-900">${escapeHtml(c.brand)} ${escapeHtml(c.model)}</h4>
                     <p class="text-blue-900 font-bold">${c.formattedPrice}</p>
@@ -880,7 +880,7 @@ const AdminDrawerUI = {
     if (!container) return;
     container.innerHTML = this.tempUploadedImages.map((img, idx) => `
       <div class="relative shrink-0">
-        <img src="${escapeHtml(img)}" class="w-16 h-12 object-cover rounded-lg border" />
+        <img loading="lazy" decoding="async" src="${escapeHtml(img)}" class="w-16 h-12 object-cover rounded-lg border" />
         <button type="button" onclick="App.removeTempThumb(${idx})" aria-label="حذف الصورة" class="absolute -top-1 -left-1 bg-rose-600 text-white w-4 h-4 rounded-full flex items-center justify-center shadow">${UiIcons.get('x', 'w-2.5 h-2.5')}</button>
       </div>
     `).join('');

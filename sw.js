@@ -1,4 +1,4 @@
-const CACHE_NAME = 'abu-bahaa-showroom-v12';
+const CACHE_NAME = 'abu-bahaa-showroom-v13';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',

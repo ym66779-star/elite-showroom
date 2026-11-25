@@ -42,7 +42,7 @@ const CustomerModalsUI = {
                 </tr>
               </thead>
               <tbody class="divide-y">
-                <tr><td class="p-3 border font-bold bg-slate-50">الصورة</td>${compCars.map(c => `<td class="p-3 border text-center"><img src="${escapeHtml(c.imageUrl)}" onerror="this.src='${DEFAULT_CAR_IMAGE}'" class="w-32 h-20 object-cover rounded-xl mx-auto cursor-pointer" onclick="App.openDetails('${escapeHtml(c.id)}')" /></td>`).join('')}</tr>
+                <tr><td class="p-3 border font-bold bg-slate-50">الصورة</td>${compCars.map(c => `<td class="p-3 border text-center"><img loading="lazy" decoding="async" src="${escapeHtml(c.imageUrl)}" onerror="this.src='${DEFAULT_CAR_IMAGE}'" class="w-32 h-20 object-cover rounded-xl mx-auto cursor-pointer" onclick="App.openDetails('${escapeHtml(c.id)}')" /></td>`).join('')}</tr>
                 <tr><td class="p-3 border font-bold bg-slate-50">السعر النقدي</td>${compCars.map(c => `<td class="p-3 border font-black text-sm text-slate-900">${c.formattedPrice}${c.hasDiscount ? `<br><span class="text-[10px] text-slate-400 line-through">${c.formattedOldPrice}</span>` : ''}</td>`).join('')}</tr>
                 <tr><td class="p-3 border font-bold bg-slate-50">حالة الفابريكة والدهان</td>${compCars.map(c => `<td class="p-3 border font-black text-accent">${escapeHtml(c.paintStatus)}</td>`).join('')}</tr>
                 <tr><td class="p-3 border font-bold bg-slate-50">سنة الصنع والعداد</td>${compCars.map(c => `<td class="p-3 border font-bold">${c.year} | <span class="text-accent">${c.formattedMileage}</span></td>`).join('')}</tr>
@@ -85,7 +85,7 @@ const CustomerModalsUI = {
             ${favCars.map(c => `
               <div class="bg-slate-50 p-3 rounded-2xl border flex justify-between items-center gap-3 text-xs">
                 <div onclick="App.openDetails('${escapeHtml(c.id)}')" class="flex gap-3 items-center cursor-pointer flex-grow">
-                  <img src="${escapeHtml(c.imageUrl)}" onerror="this.src='${DEFAULT_CAR_IMAGE}'" class="w-16 h-12 object-cover rounded-xl shrink-0" />
+                  <img loading="lazy" decoding="async" src="${escapeHtml(c.imageUrl)}" onerror="this.src='${DEFAULT_CAR_IMAGE}'" class="w-16 h-12 object-cover rounded-xl shrink-0" />
                   <div>
                     <h4 class="font-black text-slate-900">${escapeHtml(c.brand)} ${escapeHtml(c.model)} ${c.soldAt ? '<span class="text-rose-600 text-[10px]">(مباعة)</span>' : ''}</h4>
                     <p class="text-blue-900 font-bold">${c.formattedPrice}</p>
@@ -212,7 +212,7 @@ const CustomerModalsUI = {
       const cMonthly = Math.round((cLoan + (cLoan * (rate / 100) * (months / 12))) / months);
       return `
         <div onclick="App.openDetails('${escapeHtml(c.id)}')" class="bg-slate-50 hover:bg-blue-50/60 border border-slate-200 rounded-xl p-2.5 flex items-center gap-2.5 cursor-pointer transition">
-          <img src="${escapeHtml(c.imageUrl)}" onerror="this.src='${DEFAULT_CAR_IMAGE}'" class="w-14 h-10 rounded-lg object-cover shrink-0" />
+          <img loading="lazy" decoding="async" src="${escapeHtml(c.imageUrl)}" onerror="this.src='${DEFAULT_CAR_IMAGE}'" class="w-14 h-10 rounded-lg object-cover shrink-0" />
           <div class="overflow-hidden">
             <div class="font-black text-slate-900 truncate">${escapeHtml(c.brand)} ${escapeHtml(c.model)} (${c.year})</div>
             <div class="text-emerald-700 font-black text-[11px]">قسطها بمقدمك: ${cMonthly.toLocaleString('ar-EG')} ج.م/شهر</div>

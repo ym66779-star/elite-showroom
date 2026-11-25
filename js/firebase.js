@@ -200,25 +200,90 @@ class FirebaseCloudService {
     }
   }
 
+  // ---- Stale-while-revalidate cache metadata (localStorage) ----------------
+  static META_KEY = 'elite_cloud_meta_v1';
+
+  static _hash(str) {
+    let h = 5381;
+    for (let i = 0; i < str.length; i++) h = ((h << 5) + h + str.charCodeAt(i)) | 0;
+    return (h >>> 0).toString(36) + ':' + str.length;
+  }
+
+  // Hash of the raw cars JSON currently stored locally ('' when unavailable)
+  static _localCarsHash() {
+    try {
+      const raw = window.localStorage.getItem(CarRepository.KEY);
+      return raw ? this._hash(raw) : '';
+    } catch (_) {
+      return '';
+    }
+  }
+
+  static _getMeta() {
+    const m = SafeStorage.get(this.META_KEY, null);
+    return m && typeof m === 'object' ? m : null;
+  }
+
+  static _saveMeta(updatedAt, chunkHashes) {
+    SafeStorage.set(this.META_KEY, {
+      updatedAt: updatedAt || null,
+      chunkHashes: Array.isArray(chunkHashes) ? chunkHashes : [],
+      carsHash: this._localCarsHash()
+    });
+  }
+
+  /** True when a previous cloud hydration is cached locally (catalog can render instantly without skeletons). */
+  static hasCachedCloudData() {
+    const m = this._getMeta();
+    return Boolean(m && m.carsHash && this._localCarsHash() === m.carsHash);
+  }
+
   static async _hydrateAllChunksAndApply(mainData) {
     if (!mainData || !this.db) return false;
+
+    const meta = this._getMeta();
+    const localCars = SafeStorage.get(CarRepository.KEY, null);
+    const localInSync = Boolean(
+      meta && meta.carsHash && Array.isArray(localCars) &&
+      meta.carsHash === this._localCarsHash() &&
+      (typeof mainData.totalCarsCount !== 'number' || mainData.totalCarsCount === localCars.length)
+    );
+    const sameStamp = Boolean(localInSync && meta.updatedAt && meta.updatedAt === mainData.updatedAt);
+
+    // Nothing changed in the cloud since the last hydration: skip all reads and the re-render
+    if (sameStamp && this.isCloudHydrated) return true;
 
     let combinedCars = Array.isArray(mainData.cars) ? [...mainData.cars] : [];
     const chunksCount = Math.max(0, Number(mainData.overflowChunks || 0));
 
     if (chunksCount > 0) {
       const indices = Array.from({ length: chunksCount }, (_, i) => i + 1);
-      // Read all chunks atomically; if any chunk read throws, abort hydration to prevent partial inventory loss
-      const chunkSnaps = await Promise.all(indices.map(idx => this._fetchChunkWithRetry(idx)));
-      for (const cSnap of chunkSnaps) {
-        if (cSnap && cSnap.exists && Array.isArray(cSnap.data()?.cars)) {
-          combinedCars = combinedCars.concat(cSnap.data().cars);
-        }
-      }
+      const cloudHashes = Array.isArray(mainData.chunkHashes) ? mainData.chunkHashes : [];
+      const cachedHashes = localInSync && Array.isArray(meta.chunkHashes) ? meta.chunkHashes : [];
+
+      // Reuse already-cached chunk contents (sliced from local cars) when the chunk is unchanged
+      const reuseChunk = (idx) => {
+        if (!localInSync) return null;
+        const unchanged = sameStamp || (cloudHashes[idx - 1] && cloudHashes[idx - 1] === cachedHashes[idx - 1]);
+        if (!unchanged) return null;
+        const start = this.CHUNK_SIZE * idx;
+        const slice = localCars.slice(start, start + this.CHUNK_SIZE);
+        return slice.length > 0 ? slice : null;
+      };
+
+      // Read only changed chunks; if any chunk read throws, abort hydration to prevent partial inventory loss
+      const chunkParts = await Promise.all(indices.map(async (idx) => {
+        const cached = reuseChunk(idx);
+        if (cached) return cached;
+        const cSnap = await this._fetchChunkWithRetry(idx);
+        return (cSnap && cSnap.exists && Array.isArray(cSnap.data()?.cars)) ? cSnap.data().cars : [];
+      }));
+      for (const part of chunkParts) combinedCars = combinedCars.concat(part);
     }
 
     this.applyCloudDataToLocal({ ...mainData, cars: combinedCars });
     SafeStorage.sanitizeCorruptedStorage();
+    this._saveMeta(mainData.updatedAt, mainData.chunkHashes);
     this.isCloudHydrated = true;
 
     if (window.App) {
@@ -301,6 +366,7 @@ class FirebaseCloudService {
         cars: firstChunk,
         overflowChunks: extraChunks.length,
         totalCarsCount: rawCars.length,
+        chunkHashes: extraChunks.map(c => this._hash(JSON.stringify(c))),
         soldCars: SafeStorage.get(CarRepository.SOLD_KEY, []),
         reservations: SafeStorage.get(CarRepository.RESERVATIONS_KEY, []),
         inspections: SafeStorage.get(CarRepository.INSPECTIONS_KEY, []),
@@ -313,6 +379,7 @@ class FirebaseCloudService {
       };
 
       await this.db.collection(this.COLLECTION).doc(this.MAIN_DOC).set(mainPayload);
+      this._saveMeta(nowIso, mainPayload.chunkHashes);
       return true;
     } catch (e) {
       console.warn('Cloud Sync Sharded Write Error:', e);

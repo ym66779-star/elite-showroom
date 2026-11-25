@@ -423,7 +423,7 @@ const CatalogUI = {
     if (mFavEl) mFavEl.textContent = clientFavCount;
 
     // Show smooth Skeleton Loaders during initial Firebase cloud hydration
-    const cloudPending = typeof FirebaseCloudService !== 'undefined' && !FirebaseCloudService.isCloudHydrated;
+    const cloudPending = typeof FirebaseCloudService !== 'undefined' && !FirebaseCloudService.isCloudHydrated && !FirebaseCloudService.hasCachedCloudData();
     if (!this._initialSyncHandled && cloudPending && !this._userInteracted) {
       this._initialSyncHandled = true;
       if (countBadge) countBadge.textContent = 'جاري التحميل...';
@@ -501,7 +501,7 @@ const CatalogUI = {
         <article class="car-card car-card-enter" style="animation-delay: ${Math.min(idx, 8) * 35}ms;">
           <div>
             <div class="car-card-media" onclick="App.openDetails('${carIdEsc}')">
-              <img src="${escapeHtml(c.imageUrl)}" alt="${escapeHtml(c.brand)} ${escapeHtml(c.model)}" loading="lazy" onerror="this.src='${DEFAULT_CAR_IMAGE}'" />
+              <img src="${escapeHtml(c.imageUrl)}" alt="${escapeHtml(c.brand)} ${escapeHtml(c.model)}" loading="lazy" decoding="async" onload="this.parentNode.classList.add('is-loaded')" onerror="this.src='${DEFAULT_CAR_IMAGE}'" />
               <div class="absolute inset-0 bg-gradient-to-t from-slate-950/30 via-transparent to-slate-950/15 pointer-events-none"></div>
 
               <div class="absolute top-3 inset-x-3 flex items-center justify-between gap-2 z-10">

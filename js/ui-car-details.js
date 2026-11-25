@@ -101,7 +101,7 @@ const CarDetailsUI = {
           <!-- العمود الأيمن: معرض الصور الواسع والمواصفات والفحص الهندسي -->
           <div class="lg:col-span-7 space-y-5">
             <div class="relative rounded-2xl overflow-hidden bg-[#0B0E14] aspect-[16/10] shadow-lg">
-              <img id="main-gallery-image" src="${escapeHtml(gallery[0])}" alt="${escapeHtml(car.brand)} ${escapeHtml(car.model)}" onerror="this.src='${DEFAULT_CAR_IMAGE}'" class="w-full h-full object-cover transition duration-300" />
+              <img id="main-gallery-image" decoding="async" src="${escapeHtml(gallery[0])}" alt="${escapeHtml(car.brand)} ${escapeHtml(car.model)}" onerror="this.src='${DEFAULT_CAR_IMAGE}'" class="w-full h-full object-cover transition duration-300" />
               <div class="absolute inset-0 bg-gradient-to-t from-slate-950/60 via-transparent to-slate-950/20 pointer-events-none"></div>
 
               <div class="absolute bottom-3.5 right-3.5 bg-[#0B0E14]/85 backdrop-blur-md text-[#D4AF37] text-xs font-black px-3.5 py-1.5 rounded-full border border-[#D4AF37]/35 shadow inline-flex items-center gap-1.5">
@@ -126,7 +126,7 @@ const CarDetailsUI = {
               <div id="car-gallery-thumbs" class="flex gap-2.5 overflow-x-auto pb-1 no-print custom-scroll">
                 ${gallery.map((imgUrl, idx) => `
                   <button type="button" data-thumb-idx="${idx}" onclick="App.setGalleryImage(${idx})" class="gallery-thumb-btn relative rounded-xl overflow-hidden shrink-0 border-2 ${idx === 0 ? 'border-[#B89146] ring-2 ring-[#B89146]/30' : 'border-transparent opacity-75 hover:opacity-100'} transition">
-                    <img src="${escapeHtml(imgUrl)}" alt="صورة ${idx + 1}" onerror="this.src='${DEFAULT_CAR_IMAGE}'" class="w-24 h-16 object-cover" />
+                    <img loading="lazy" decoding="async" src="${escapeHtml(imgUrl)}" alt="صورة ${idx + 1}" onerror="this.src='${DEFAULT_CAR_IMAGE}'" class="w-24 h-16 object-cover" />
                   </button>
                 `).join('')}
               </div>
@@ -468,7 +468,7 @@ const CarDetailsUI = {
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
               ${similarCars.map(sc => `
                 <div onclick="App.openDetails('${escapeHtml(sc.id)}')" class="bg-slate-50 hover:border-[#B89146] p-3 rounded-2xl border border-slate-200 flex items-center gap-3 cursor-pointer transition group">
-                  <img src="${escapeHtml(sc.imageUrl)}" onerror="this.src='${DEFAULT_CAR_IMAGE}'" class="w-16 h-12 object-cover rounded-xl shrink-0 group-hover:scale-105 transition" />
+                  <img loading="lazy" decoding="async" src="${escapeHtml(sc.imageUrl)}" onerror="this.src='${DEFAULT_CAR_IMAGE}'" class="w-16 h-12 object-cover rounded-xl shrink-0 group-hover:scale-105 transition" />
                   <div class="text-xs overflow-hidden">
                     <h5 class="font-black text-slate-900 truncate">${escapeHtml(sc.brand)} ${escapeHtml(sc.model)}</h5>
                     <p class="text-accent font-black">${sc.formattedPrice}</p>
@@ -752,7 +752,7 @@ const CarDetailsUI = {
           <span class="inline-flex items-center gap-1.5">${UiIcons.get('tag', 'w-4 h-4')} هذه السيارة مباعة ومدرجة في أرشيف المعرض</span>
           <span>تاريخ البيع: ${escapeHtml(car.soldAt)} | اعتماد: ${escapeHtml(car.soldBy)}</span>
         </div>
-        <img src="${escapeHtml(car.imageUrl)}" onerror="this.src='${DEFAULT_CAR_IMAGE}'" class="w-full aspect-[16/10] object-cover rounded-2xl mb-4" />
+        <img loading="lazy" decoding="async" src="${escapeHtml(car.imageUrl)}" onerror="this.src='${DEFAULT_CAR_IMAGE}'" class="w-full aspect-[16/10] object-cover rounded-2xl mb-4" />
         <div class="flex justify-between items-center border-b pb-3">
           <div>
             <h3 class="text-xl font-black text-slate-900">${escapeHtml(car.brand)} ${escapeHtml(car.model)}</h3>
@@ -810,7 +810,7 @@ const CarDetailsUI = {
           ${UiIcons.get('x', 'w-4 h-4')}
         </button>
         <div class="flex items-center gap-3 border-b pb-3">
-          <img src="${escapeHtml(car.imageUrl)}" onerror="this.src='${DEFAULT_CAR_IMAGE}'" class="w-16 h-12 object-cover rounded-xl shrink-0" />
+          <img loading="lazy" decoding="async" src="${escapeHtml(car.imageUrl)}" onerror="this.src='${DEFAULT_CAR_IMAGE}'" class="w-16 h-12 object-cover rounded-xl shrink-0" />
           <div>
             <h3 class="font-black text-sm text-slate-900 inline-flex items-center gap-1.5">${UiIcons.get('share', 'w-4 h-4 text-amber-600')} مشاركة بيانات السيارة</h3>
             <p class="text-blue-900 font-bold mt-0.5">${escapeHtml(car.brand)} ${escapeHtml(car.model)} (${car.year})</p>

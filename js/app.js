@@ -2,6 +2,36 @@
    Abu Bahaa Showroom - Main Application Controller (window.App v9)
    ============================================================================ */
 
+/* Lazy loader: admin drawer/tools and the print engine are fetched only when needed (perf) */
+const LazyModules = {
+  VERSION: '13',
+  GROUPS: {
+    print: ['print-engine'],
+    admin: ['print-engine', 'ui-admin-drawer', 'ui-admin-tools']
+  },
+  _scripts: {},
+  _script(name) {
+    if (!this._scripts[name]) {
+      this._scripts[name] = new Promise((resolve, reject) => {
+        const s = document.createElement('script');
+        s.src = `./js/${name}.js?v=${this.VERSION}`;
+        s.async = false;
+        s.onload = () => resolve();
+        s.onerror = () => { delete this._scripts[name]; reject(new Error('Failed to load ' + name)); };
+        document.head.appendChild(s);
+      });
+    }
+    return this._scripts[name];
+  },
+  load(group) {
+    return Promise.all((this.GROUPS[group] || []).map(n => this._script(n))).catch((err) => {
+      console.warn('Lazy module load error:', err);
+      if (window.App) App.showToast('تعذر تحميل الوحدة المطلوبة، تأكد من الاتصال بالإنترنت.', 'error');
+      throw err;
+    });
+  }
+};
+
 window.App = {
   pendingSharedCarId: null,
   _toastTimer: null,
@@ -26,6 +56,15 @@ window.App = {
     this.checkPendingSharedCar();
     FirebaseCloudService.init();
 
+    // Admin UI is lazy: preload for logged-in sessions, or when a visitor shows intent to log in
+    if (AuthService.isLogged()) {
+      LazyModules.load('admin').then(() => AdminDrawerUI.syncHeaderAndDrawer(), () => {});
+    }
+    const authBtn = document.getElementById('admin-auth-btn');
+    if (authBtn) {
+      ['pointerenter', 'touchstart', 'focus'].forEach(ev => authBtn.addEventListener(ev, () => LazyModules.load('admin').catch(() => {}), { once: true, passive: true }));
+    }
+
     const backdrop = document.getElementById('modal-backdrop');
     if (backdrop) {
       backdrop.addEventListener('click', (e) => {
@@ -39,7 +78,7 @@ window.App = {
         if (confirmBackdrop && !confirmBackdrop.classList.contains('hidden')) {
           confirmBackdrop.classList.add('hidden');
           confirmBackdrop.classList.remove('flex');
-        } else if (AdminDrawerUI.isDrawerOpen) {
+        } else if (window.AdminDrawerUI && AdminDrawerUI.isDrawerOpen) {
           AdminDrawerUI.closeDrawer();
         } else {
           this.closeModal();
@@ -52,7 +91,7 @@ window.App = {
     SafeStorage.sanitizeCorruptedStorage();
     CatalogUI.populateFilterDropdowns();
     CatalogUI.applyFilters();
-    AdminDrawerUI.syncHeaderAndDrawer();
+    if (window.AdminDrawerUI) AdminDrawerUI.syncHeaderAndDrawer();
   },
 
   getDirectCarUrl(carId) {
@@ -145,7 +184,7 @@ window.App = {
   },
 
   printDocument() {
-    PrintEngine.printCurrentModalA4();
+    LazyModules.load('print').then(() => PrintEngine.printCurrentModalA4(), () => {});
   },
 
   whatsApp(phone, customText = '') {
@@ -191,6 +230,10 @@ window.App = {
 
   toggleFav(id) {
     if (AuthService.isLogged()) {
+      if (!window.AdminToolsUI) {
+        LazyModules.load('admin').then(() => this.toggleFav(id), () => {});
+        return;
+      }
       const addedWatch = CarRepository.toggleAdminWatchlist(id, AuthService.getUsername(), AuthService.getName());
       const resStaff = CarRepository.toggleStaffFavorite(id, '', AdminToolsUI.getCurrentStaffRoleName());
       this.syncAll();
@@ -262,54 +305,29 @@ window.App = {
   submitVipAlertToCrm(e) { CustomerModalsUI.submitVipAlertToCrm(e); },
   toggleChat(state) { CustomerModalsUI.toggleChat(state); },
   quickChat(action) { CustomerModalsUI.quickChat(action); },
-  runSmartMatchmaker() { CustomerModalsUI.runSmartMatchmaker(); },
-
-  // Delegations to AdminDrawerUI
-  openAdminDrawer() { AdminDrawerUI.openDrawer(); },
-  closeAdminDrawer() { AdminDrawerUI.closeDrawer(); },
-  toggleAdminDrawer() { AdminDrawerUI.toggleDrawer(); },
-  openCommandCenter(tab) { AdminDrawerUI.openCommandCenter(tab); },
-  saveFirebaseConfigFromUI() { AdminDrawerUI.saveFirebaseConfigFromUI(); },
-  deleteAdminUser(u) { AdminDrawerUI.deleteAdminUser(u); },
-  openAdminWatchlistModal() { AdminDrawerUI.openAdminWatchlistModal(); },
-  openCarFormModal(id) { AdminDrawerUI.openCarFormModal(id); },
-  handleCarFilesSelected(files) { AdminDrawerUI.handleCarFilesSelected(files); },
-  removeTempThumb(idx) { AdminDrawerUI.removeTempThumb(idx); },
-  deleteCar(id) { AdminDrawerUI.deleteCar(id); },
-  directSellCar(id) { AdminDrawerUI.directSellCar(id); },
-  confirmReservation(id) { AdminDrawerUI.confirmReservation(id); },
-  rejectReservation(id) { AdminDrawerUI.rejectReservation(id); },
-  approveSaleFromRes(id) { AdminDrawerUI.approveSaleFromRes(id); },
-  rejectSaleFromRes(id) { AdminDrawerUI.rejectSaleFromRes(id); },
-  completeInspection(id) { AdminDrawerUI.completeInspection(id); },
-  deleteInspection(id) { AdminDrawerUI.deleteInspection(id); },
-  archiveTradeIn(id) { AdminDrawerUI.archiveTradeIn(id); },
-  deleteTradeIn(id, isArch) { AdminDrawerUI.deleteTradeIn(id, isArch); },
-  handleAuthClick() { AdminDrawerUI.handleAuthClick(); },
-  openLoginModal() { AdminDrawerUI.openLoginModal(); },
-
-  // Delegations to AdminToolsUI
-  openBankProformaModal(id) { AdminToolsUI.openBankProformaModal(id); },
-  handleBankSelectChange(el) { AdminToolsUI.handleBankSelectChange(el); },
-  syncBankQuoteCarChange() { AdminToolsUI.syncBankQuoteCarChange(); },
-  recalcBankQuoteAmounts() { AdminToolsUI.recalcBankQuoteAmounts(); },
-  sendBankQuoteWhatsApp() { AdminToolsUI.sendBankQuoteWhatsApp(); },
-  printBankProformaInvoice() { AdminToolsUI.printBankProformaInvoice(); },
-  openCrmManagerModal() { AdminToolsUI.openCrmManagerModal(); },
-  addCrmLeadRecord() { AdminToolsUI.addCrmLeadRecord(); },
-  updateCrmLeadStatus(id, st) { AdminToolsUI.updateCrmLeadStatus(id, st); },
-  deleteCrmLeadRecord(id) { AdminToolsUI.deleteCrmLeadRecord(id); },
-  openStaffFavoritesModal() { AdminToolsUI.openStaffFavoritesModal(); },
-  toggleStaffFavoriteCar(id, note) { AdminToolsUI.toggleStaffFavoriteCar(id, note); },
-  clearStaffFavorites() { AdminToolsUI.clearStaffFavorites(); },
-  shareStaffFavoritesWhatsApp() { AdminToolsUI.shareStaffFavoritesWhatsApp(); },
-  openPrintableContract(type, id) { AdminToolsUI.openPrintableContract(type, id); },
-  refreshDocPreview() { AdminToolsUI.refreshDocPreview(); },
-  exportExcelReport() { AdminToolsUI.exportExcelReport(); },
-  exportExecutiveReport() { AdminToolsUI.exportExecutiveReport(); },
-  exportDatabaseJson() { AdminToolsUI.exportDatabaseJson(); },
-  triggerImportDatabaseJson() { AdminToolsUI.triggerImportDatabaseJson(); }
+  runSmartMatchmaker() { CustomerModalsUI.runSmartMatchmaker(); }
 };
+
+// Delegations to lazily-loaded admin modules (AdminDrawerUI / AdminToolsUI): load on first use, then forward the call
+(function () {
+  const bind = (globalName, map) => Object.keys(map).forEach((appName) => {
+    const target = map[appName] || appName;
+    App[appName] = (...args) => LazyModules.load('admin').then(() => window[globalName][target](...args), () => {});
+  });
+  bind('AdminDrawerUI', {
+    openAdminDrawer: 'openDrawer', closeAdminDrawer: 'closeDrawer', toggleAdminDrawer: 'toggleDrawer',
+    openCommandCenter: '', saveFirebaseConfigFromUI: '', deleteAdminUser: '', openAdminWatchlistModal: '', openCarFormModal: '',
+    handleCarFilesSelected: '', removeTempThumb: '', deleteCar: '', directSellCar: '', confirmReservation: '', rejectReservation: '',
+    approveSaleFromRes: '', rejectSaleFromRes: '', completeInspection: '', deleteInspection: '', archiveTradeIn: '', deleteTradeIn: '',
+    handleAuthClick: '', openLoginModal: ''
+  });
+  bind('AdminToolsUI', {
+    openBankProformaModal: '', handleBankSelectChange: '', syncBankQuoteCarChange: '', recalcBankQuoteAmounts: '', sendBankQuoteWhatsApp: '',
+    printBankProformaInvoice: '', openCrmManagerModal: '', addCrmLeadRecord: '', updateCrmLeadStatus: '', deleteCrmLeadRecord: '',
+    openStaffFavoritesModal: '', toggleStaffFavoriteCar: '', clearStaffFavorites: '', shareStaffFavoritesWhatsApp: '', openPrintableContract: '',
+    refreshDocPreview: '', exportExcelReport: '', exportExecutiveReport: '', exportDatabaseJson: '', triggerImportDatabaseJson: ''
+  });
+})();
 
 document.addEventListener('DOMContentLoaded', () => App.init());
 

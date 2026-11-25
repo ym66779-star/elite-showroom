@@ -400,7 +400,7 @@ const AdminToolsUI = {
     container.innerHTML = list.map(item => `
       <div class="bg-slate-950/80 border border-slate-800 rounded-2xl p-3 flex flex-wrap items-center justify-between gap-3 text-xs">
         <div class="flex items-center gap-3">
-          <img src="${escapeHtml(item.image || './logo.jpg')}" onerror="this.src='./logo.jpg'" class="w-14 h-11 rounded-xl object-cover border border-amber-500/50" />
+          <img loading="lazy" decoding="async" src="${escapeHtml(item.image || './logo.jpg')}" onerror="this.src='./logo.jpg'" class="w-14 h-11 rounded-xl object-cover border border-amber-500/50" />
           <div>
             <div class="font-black text-white text-sm flex items-center gap-2">
               <span>${escapeHtml(item.brand)} ${escapeHtml(item.model || '')} (${escapeHtml(item.year)})</span>
