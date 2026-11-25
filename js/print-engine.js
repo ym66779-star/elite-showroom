@@ -234,8 +234,10 @@ class PrintEngine {
       return;
     }
 
-    // Collect runtime Tailwind generated styles without dark-mode overrides
-    let tailwindStyles = '';
+    // Link pre-compiled Tailwind + component styles without dark-mode overrides
+    const tailwindHref = new URL('./css/tailwind.min.css?v=14', window.location.href).href;
+    const componentsHref = new URL('./css/components.css?v=14', window.location.href).href;
+    let tailwindStyles = `<link rel="stylesheet" href="${tailwindHref}">\n  <link rel="stylesheet" href="${componentsHref}">\n`;
     document.querySelectorAll('style').forEach(s => {
       const css = s.innerHTML || '';
       if (!css.includes('#printable-quote-area') && !css.includes('body.dark-mode')) {

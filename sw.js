@@ -1,9 +1,10 @@
-const CACHE_NAME = 'abu-bahaa-showroom-v13';
+const CACHE_NAME = 'abu-bahaa-showroom-v14';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
   './manifest.json',
   './logo.jpg',
+  './css/tailwind.min.css',
   './css/theme.css',
   './css/components.css',
   './css/print.css',

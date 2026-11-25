@@ -4,7 +4,7 @@
 
 /* Lazy loader: admin drawer/tools and the print engine are fetched only when needed (perf) */
 const LazyModules = {
-  VERSION: '13',
+  VERSION: '14',
   GROUPS: {
     print: ['print-engine'],
     admin: ['print-engine', 'ui-admin-drawer', 'ui-admin-tools']
@@ -334,7 +334,7 @@ document.addEventListener('DOMContentLoaded', () => App.init());
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', async () => {
     try {
-      const reg = await navigator.serviceWorker.register('./sw.js?v=9', { updateViaCache: 'none' });
+      const reg = await navigator.serviceWorker.register('./sw.js?v=14', { updateViaCache: 'none' });
       if (reg && reg.update) reg.update();
     } catch (err) {
       console.warn('PWA Service Worker Warning:', err);
