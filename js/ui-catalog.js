@@ -128,11 +128,12 @@ const CatalogUI = {
   renderBodyCategoryPills() {
     const wrap = document.getElementById('body-category-pills');
     if (!wrap) return;
-    wrap.innerHTML = BODY_CATEGORIES.map(cat => {
+    const bodyOnly = BODY_CATEGORIES.filter(cat => cat.key !== 'LUXURY' && cat.key !== 'ECONOMY');
+    wrap.innerHTML = bodyOnly.map(cat => {
       const isActive = this.bodyCategory === cat.key;
       const iconName = this.BODY_ICON_MAP[cat.key] || 'car';
       return `
-        <button type="button" onclick="App.setBodyCategory('${cat.key}')" data-body-cat="${cat.key}" class="filter-pill ${isActive ? 'is-active' : ''}">
+        <button type="button" onclick="App.setBodyCategory('${cat.key}')" data-body-cat="${cat.key}" aria-pressed="${isActive}" class="filter-pill ${isActive ? 'is-active' : ''}">
           ${UiIcons.get(iconName, 'w-3.5 h-3.5')}
           <span>${escapeHtml(cat.label)}</span>
         </button>
@@ -143,20 +144,35 @@ const CatalogUI = {
   renderQuickFilterPills() {
     const wrap = document.getElementById('quick-filter-chips');
     if (!wrap) return;
+    const tierPills = BODY_CATEGORIES
+      .filter(cat => cat.key === 'LUXURY' || cat.key === 'ECONOMY')
+      .map(cat => {
+        const isActive = this.bodyCategory === cat.key;
+        const iconName = this.BODY_ICON_MAP[cat.key] || 'sparkles';
+        return `
+          <button type="button" onclick="App.setBodyCategory('${cat.key}')" data-body-cat="${cat.key}" aria-pressed="${isActive}" class="filter-pill is-quick-pill ${isActive ? 'is-active' : ''}">
+            ${UiIcons.get(iconName, 'w-3.5 h-3.5')}
+            <span>${escapeHtml(cat.label)}</span>
+          </button>
+        `;
+      });
+
     // Render toggleable quick filters WITHOUT a duplicate "الكل" button
-    wrap.innerHTML = QUICK_FILTERS
+    const quickPills = QUICK_FILTERS
       .filter(qf => qf.key !== 'ALL')
       .map(qf => {
         const isActive = this.quickFilter === qf.key;
         const iconName = this.QUICK_ICON_MAP[qf.key] || 'sparkles';
         const cleanLabel = UiIcons.stripEmoji(qf.label);
         return `
-          <button type="button" onclick="App.setQuickFilter('${qf.key}')" data-chip="${qf.key}" aria-pressed="${isActive}" class="filter-pill ${isActive ? 'is-active' : ''}">
+          <button type="button" onclick="App.setQuickFilter('${qf.key}')" data-chip="${qf.key}" aria-pressed="${isActive}" class="filter-pill is-quick-pill ${isActive ? 'is-active' : ''}">
             ${UiIcons.get(iconName, 'w-3.5 h-3.5')}
             <span>${escapeHtml(cleanLabel)}</span>
           </button>
         `;
-      }).join('');
+      });
+
+    wrap.innerHTML = [...tierPills, ...quickPills].join('');
   },
 
   populatePriceTierDropdown() {
@@ -290,8 +306,14 @@ const CatalogUI = {
 
   setBodyCategory(categoryKey) {
     this._userInteracted = true;
-    this.bodyCategory = categoryKey || 'ALL';
+    const next = categoryKey || 'ALL';
+    if ((next === 'LUXURY' || next === 'ECONOMY') && this.bodyCategory === next) {
+      this.bodyCategory = 'ALL';
+    } else {
+      this.bodyCategory = next;
+    }
     this.renderBodyCategoryPills();
+    this.renderQuickFilterPills();
     this.applyFilters();
   },
 
