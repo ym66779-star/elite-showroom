@@ -5,8 +5,9 @@
 const CarDetailsUI = {
   activeGalleryList: [],
   activeCalcCarPrice: 0,
-  currentCalcState: { down: 0, months: 36, monthly: 0, programName: 'النظام القياسي (30% مقدم)' },
+  currentCalcState: { down: 0, months: 36, interest: 14.5, monthly: 0, programName: 'أصحاب الأعمال والسجل التجاري' },
   _lastInlineTradeIn: null,
+  _lastInlineTradeInSavedKey: '',
   _tempSharePayload: '',
   _tempShareUrlOnly: '',
 
@@ -26,14 +27,21 @@ const CarDetailsUI = {
     App.syncAll();
 
     const isAdmin = AuthService.isLogged();
-    const role = AuthService.getRole();
+    const isManagerOrOwner = AuthService.isManagerOrOwner();
+    const canEditCar = AuthService.hasPermission('canEditCar');
+    const canChangeStatus = AuthService.hasPermission('canChangeStatus');
+    const canPrintDocs = !isAdmin || AuthService.hasPermission('canPrintDocs');
     const username = AuthService.getUsername();
     const isReservedByMe = CarRepository.hasClientReservedCar(car.id);
-    const maxM = car.maxInstallmentMonths || 60;
+    const maxM = Math.min(120, Math.max(12, Math.round(Number(car.maxInstallmentMonths) || 84)));
+    const maxYearsLabel = maxM % 12 === 0
+      ? (maxM === 12 ? 'سنة واحدة' : maxM === 24 ? 'سنتين' : `${maxM / 12} سنوات`)
+      : `${(maxM / 12).toFixed(1)} سنة`;
     const defaultDown = Math.round(car.price * 0.3);
     const gallery = Array.isArray(car.images) && car.images.length ? car.images : [car.imageUrl];
     this.activeGalleryList = gallery;
     this.activeCalcCarPrice = car.price;
+    this._lastInlineTradeInSavedKey = '';
     const isCompared = CarRepository.getCompare(isAdmin).includes(String(car.id));
     const isFav = isAdmin
       ? (CarRepository.getAdminWatchlist(username).some(w => String(w.id) === String(car.id)) ||
@@ -56,32 +64,40 @@ const CarDetailsUI = {
       .slice(0, 3);
 
     App.openModalHtml(`
-      <div id="printable-quote-area" class="bg-white rounded-3xl max-w-6xl w-full p-5 sm:p-7 shadow-2xl relative max-h-[92vh] overflow-y-auto custom-scroll">
-        <!-- ترويسة النافذة والأدوات السريعة -->
-        <div class="flex justify-between items-center border-b border-slate-200 pb-3.5 mb-5 flex-wrap gap-2">
-          <div class="flex items-center gap-2.5">
+      <div id="printable-quote-area" data-print-doc="car-quote" data-car-id="${carIdEsc}" class="elite-modal-card bg-white max-w-6xl">
+        <!-- ترويسة النافذة الثابتة أعلى الشاشة -->
+        <div class="elite-modal-header is-light-header no-print">
+          <div class="flex items-center gap-2.5 min-w-0">
             <span class="bg-[#0B0E14] text-[#D4AF37] border border-[#D4AF37]/30 w-9 h-9 rounded-xl flex items-center justify-center shrink-0">
               ${UiIcons.get('car', 'w-5 h-5')}
             </span>
-            <div>
-              <h4 class="font-black text-sm text-slate-900">${escapeHtml(DEALER_BRAND_NAME)} — وثيقة الفحص والتقسيط</h4>
-              <p class="text-[11px] text-slate-500 font-semibold">كود السيارة المرجعي: <span class="font-mono font-bold">${carIdEsc}</span></p>
+            <div class="min-w-0">
+              <h4 class="font-black text-xs sm:text-sm text-slate-900 truncate">${escapeHtml(car.brand)} ${escapeHtml(car.model)} — <span class="text-slate-600 font-bold">وثيقة الفحص والتقسيط</span></h4>
+              <p class="text-[11px] text-slate-500 font-semibold truncate">${escapeHtml(DEALER_BRAND_NAME)} • كود: <span class="font-mono font-bold">${carIdEsc}</span></p>
             </div>
           </div>
 
-          <div class="flex items-center gap-1.5 sm:gap-2 no-print flex-wrap">
-            <button id="details-fav-btn" type="button" aria-pressed="${isFav}" onclick="CarDetailsUI.toggleFavInDetails('${carIdEsc}')" class="details-action-pill ${favActiveClass}">
-              ${favIcon}
-              <span>${favLabel}</span>
-            </button>
-            <button id="details-compare-btn" type="button" aria-pressed="${isCompared}" onclick="CarDetailsUI.toggleCompareInDetails('${carIdEsc}')" class="details-action-pill ${isCompared ? 'is-compare-active' : ''}">
-              ${isCompared ? UiIcons.get('check', 'w-3.5 h-3.5 text-accent') : UiIcons.get('scale', 'w-3.5 h-3.5')}
-              <span>${isCompared ? 'بالمقارنة' : 'قارن'}</span>
-            </button>
-            <button type="button" onclick="App.shareCarNative('${carIdEsc}')" class="btn-luxury-accent text-xs font-black px-3 py-2 rounded-xl inline-flex items-center gap-1.5 shadow-sm">
-              ${UiIcons.get('share', 'w-3.5 h-3.5')}
-              <span>مشاركة</span>
-            </button>
+          <button type="button" onclick="App.closeModal()" aria-label="إغلاق" class="modal-close-btn is-light-surface no-print">
+            ${UiIcons.get('x', 'w-4 h-4')}
+          </button>
+        </div>
+
+        <div class="elite-modal-body custom-scroll">
+        <!-- شريط الأدوات السريعة في صف واحد مرتب على الموبايل والديسكتوب -->
+        <div class="car-details-toolbar mb-4 pb-3 border-b border-slate-200 no-print">
+          <button id="details-fav-btn" type="button" aria-pressed="${isFav}" onclick="CarDetailsUI.toggleFavInDetails('${carIdEsc}')" class="details-action-pill ${favActiveClass}">
+            ${favIcon}
+            <span>${favLabel}</span>
+          </button>
+          <button id="details-compare-btn" type="button" aria-pressed="${isCompared}" onclick="CarDetailsUI.toggleCompareInDetails('${carIdEsc}')" class="details-action-pill ${isCompared ? 'is-compare-active' : ''}">
+            ${isCompared ? UiIcons.get('check', 'w-3.5 h-3.5 text-accent') : UiIcons.get('scale', 'w-3.5 h-3.5')}
+            <span>${isCompared ? 'بالمقارنة' : 'قارن'}</span>
+          </button>
+          <button type="button" onclick="App.shareCarNative('${carIdEsc}')" class="btn-luxury-accent text-xs font-black px-3 py-2 rounded-xl inline-flex items-center gap-1.5 shadow-sm">
+            ${UiIcons.get('share', 'w-3.5 h-3.5')}
+            <span>مشاركة</span>
+          </button>
+          ${canPrintDocs ? `
             <button type="button" onclick="App.openWindowStickerModal('${carIdEsc}')" class="btn-luxury-primary text-xs font-black px-3 py-2 rounded-xl inline-flex items-center gap-1.5 shadow-sm">
               ${UiIcons.get('qrCode', 'w-3.5 h-3.5')}
               <span>ملصق الزجاج (QR)</span>
@@ -90,10 +106,7 @@ const CarDetailsUI = {
               ${UiIcons.get('printer', 'w-3.5 h-3.5')}
               <span>طباعة عرض سعر</span>
             </button>
-            <button type="button" onclick="App.closeModal()" aria-label="إغلاق" class="btn-luxury-outline w-9 h-9 rounded-full inline-flex items-center justify-center">
-              ${UiIcons.get('x', 'w-4 h-4')}
-            </button>
-          </div>
+          ` : ''}
         </div>
 
         <!-- تخطيط من عمودين على الديسكتوب (يمين: المعرض والفحص | يسار Sticky: السعر والحاسبة والإجراءات) -->
@@ -146,9 +159,9 @@ const CarDetailsUI = {
               <p class="text-xs text-slate-600 font-bold bg-white p-3 rounded-xl border border-slate-200">${escapeHtml(car.paintDetails)}</p>
               <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-[11px]">
                 ${car.bodyZones.map(z => `
-                  <div class="bg-white p-2.5 rounded-xl border border-slate-200 flex items-center justify-between gap-1">
-                    <span class="font-bold text-slate-600">${z.part}</span>
-                    <span class="font-black inline-flex items-center gap-1 ${z.ok ? 'text-slate-900' : 'text-accent'}">
+                  <div class="bg-white p-2.5 rounded-xl border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-1">
+                    <span class="font-bold text-slate-600 leading-tight">${z.part}</span>
+                    <span class="font-black inline-flex items-center gap-1 whitespace-nowrap shrink-0 ${z.ok ? 'text-slate-900' : 'text-accent'}">
                       ${z.ok ? UiIcons.get('check', 'w-3 h-3 text-accent') : ''}
                       <span>${z.state}</span>
                     </span>
@@ -211,6 +224,7 @@ const CarDetailsUI = {
                 <span class="inline-flex items-center gap-1">${UiIcons.get('calendar', 'w-3.5 h-3.5 text-[#D4AF37]')} موديل <b class="text-white">${car.year}</b></span>
                 <span class="opacity-40">•</span>
                 <span class="inline-flex items-center gap-1">${UiIcons.get('gauge', 'w-3.5 h-3.5 text-[#D4AF37]')} <b class="text-white">${car.formattedMileage}</b></span>
+                ${car.color ? `<span class="opacity-40">•</span><span class="inline-flex items-center gap-1">${UiIcons.get('sparkles', 'w-3.5 h-3.5 text-[#D4AF37]')} <b class="text-white">${escapeHtml(car.color)}</b></span>` : ''}
                 <span class="opacity-40">•</span>
                 <span class="inline-flex items-center gap-1">${UiIcons.get('eye', 'w-3.5 h-3.5 text-[#D4AF37]')} <b class="text-white">${car.viewsCount}</b></span>
               </div>
@@ -232,28 +246,32 @@ const CarDetailsUI = {
             </div>
 
             ${isAdmin ? `
-              <div class="grid grid-cols-3 gap-1.5 bg-[#0B0E14] p-2.5 rounded-2xl border border-[#D4AF37]/30 no-print">
-                <button type="button" onclick="App.openSocialAdStudio('${carIdEsc}')" class="btn-luxury-accent font-black py-2 px-2 rounded-xl text-[11px] flex items-center justify-center gap-1 shadow">
+              <div class="flex flex-wrap gap-1.5 bg-[#0B0E14] p-2.5 rounded-2xl border border-[#D4AF37]/30 no-print">
+                <button type="button" onclick="App.openSocialAdStudio('${carIdEsc}')" class="flex-1 btn-luxury-accent font-black py-2 px-2 rounded-xl text-[11px] flex items-center justify-center gap-1 shadow">
                   ${UiIcons.get('megaphone', 'w-3.5 h-3.5')}
                   <span>بوست إعلاني</span>
                 </button>
-                <button type="button" onclick="App.openPrintableContract('RESERVATION', '${carIdEsc}')" class="bg-white/10 hover:bg-white/20 text-[#D4AF37] font-black py-2 px-2 rounded-xl text-[11px] flex items-center justify-center gap-1 transition">
-                  ${UiIcons.get('fileText', 'w-3.5 h-3.5')}
-                  <span>إيصال عربون</span>
-                </button>
-                <button type="button" onclick="App.openPrintableContract('SALE', '${carIdEsc}')" class="bg-white/10 hover:bg-white/20 text-white font-black py-2 px-2 rounded-xl text-[11px] flex items-center justify-center gap-1 transition">
-                  ${UiIcons.get('fileText', 'w-3.5 h-3.5')}
-                  <span>عقد بيع</span>
-                </button>
+                ${canPrintDocs ? `
+                  <button type="button" onclick="App.openPrintableContract('RESERVATION', '${carIdEsc}')" class="flex-1 bg-white/10 hover:bg-white/20 text-[#D4AF37] font-black py-2 px-2 rounded-xl text-[11px] flex items-center justify-center gap-1 transition">
+                    ${UiIcons.get('fileText', 'w-3.5 h-3.5')}
+                    <span>إيصال عربون</span>
+                  </button>
+                ` : ''}
+                ${isManagerOrOwner ? `
+                  <button type="button" onclick="App.openPrintableContract('SALE', '${carIdEsc}')" class="flex-1 bg-white/10 hover:bg-white/20 text-white font-black py-2 px-2 rounded-xl text-[11px] flex items-center justify-center gap-1 transition">
+                    ${UiIcons.get('fileText', 'w-3.5 h-3.5')}
+                    <span>عقد بيع</span>
+                  </button>
+                ` : ''}
               </div>
             ` : ''}
 
-            ${isAdmin ? (role === 'SuperAdmin' ? `
+            ${isAdmin ? (isManagerOrOwner ? `
               <div class="bg-[#0B0E14] text-white p-3.5 rounded-2xl border border-[#D4AF37]/40 space-y-2 text-xs shadow-lg no-print">
                 <div class="flex justify-between items-center border-b border-white/10 pb-1.5">
                   <span class="font-black text-[#D4AF37] inline-flex items-center gap-1.5">
                     ${UiIcons.get('lock', 'w-3.5 h-3.5')}
-                    <span>البيانات المالية السرية (للمدير العام فقط)</span>
+                    <span>البيانات المالية السرية (للإدارة العليا فقط)</span>
                   </span>
                   <span class="bg-emerald-500/15 text-emerald-300 border border-emerald-500/35 px-2 py-0.5 rounded-lg text-[10px] font-black">صافي الربح: ${car.expectedProfit.toLocaleString('ar-EG')} ج.م</span>
                 </div>
@@ -285,24 +303,26 @@ const CarDetailsUI = {
               </div>
             `) : ''}
 
-            <div class="grid grid-cols-2 gap-2 no-print">
-              <button type="button" onclick="App.openInspectionCertificateModal('${carIdEsc}')" class="btn-luxury-outline font-black py-2.5 px-3 rounded-2xl text-xs flex items-center justify-center gap-1.5 shadow-sm">
-                ${UiIcons.get('shieldCheck', 'w-4 h-4 text-accent')}
-                <span>شهادة الفحص (A4)</span>
-              </button>
-              <button type="button" onclick="App.openInstallmentPlansModal('${carIdEsc}')" class="btn-luxury-primary font-black py-2.5 px-3 rounded-2xl text-xs flex items-center justify-center gap-1.5 shadow-sm">
-                ${UiIcons.get('table', 'w-4 h-4')}
-                <span>جدول السداد (1/3/5)</span>
-              </button>
-            </div>
+            ${canPrintDocs ? `
+              <div class="grid grid-cols-2 gap-2 no-print">
+                <button type="button" onclick="App.openInspectionCertificateModal('${carIdEsc}')" class="btn-luxury-outline font-black py-2.5 px-3 rounded-2xl text-xs flex items-center justify-center gap-1.5 shadow-sm">
+                  ${UiIcons.get('shieldCheck', 'w-4 h-4 text-accent')}
+                  <span>شهادة الفحص (A4)</span>
+                </button>
+                <button type="button" onclick="App.openInstallmentPlansModal('${carIdEsc}')" class="btn-luxury-primary font-black py-2.5 px-3 rounded-2xl text-xs flex items-center justify-center gap-1.5 shadow-sm">
+                  ${UiIcons.get('table', 'w-4 h-4')}
+                  <span>جدول السداد (${maxM} شهراً)</span>
+                </button>
+              </div>
+            ` : ''}
 
-            <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200 space-y-3">
-              <h4 class="font-black text-sm text-slate-900 flex items-center justify-between">
+            <div id="car-details-calc-card" class="bg-slate-50 p-4 rounded-2xl border border-slate-200 space-y-3">
+              <h4 class="font-black text-sm text-slate-900 flex items-center justify-between gap-2">
                 <span class="inline-flex items-center gap-1.5">
                   ${UiIcons.get('calculator', 'w-4 h-4 text-accent')}
                   <span>حاسبة وبرامج التقسيط الذكية</span>
                 </span>
-                <span class="text-[11px] text-accent bg-accent-soft border border-accent-subtle px-2 py-0.5 rounded-lg font-black">حتى ${maxM} شهراً</span>
+                <span class="text-[11px] text-accent bg-accent-soft border border-accent-subtle px-2 py-0.5 rounded-lg font-black whitespace-nowrap">حتى ${maxYearsLabel} (${maxM} شهراً)</span>
               </h4>
 
               <div class="space-y-1.5 no-print">
@@ -356,6 +376,7 @@ const CarDetailsUI = {
                 </div>
                 <span id="calc-result" class="text-base sm:text-lg font-black text-accent">0 ج.م</span>
               </div>
+              ${maxM < 84 ? `<p class="text-[10px] text-slate-500 font-semibold leading-relaxed">الحد الأقصى للتقسيط لهذه السيارة ${maxM} شهراً وفق سنة الصنع (تصل برامج التقسيط بالمعرض حتى 84 شهراً للموديلات الأحدث).</p>` : ''}
             </div>
 
             <div class="space-y-2 no-print">
@@ -437,22 +458,30 @@ const CarDetailsUI = {
                 </div>
               `}
 
-              ${isAdmin ? `
+              ${isAdmin && (canEditCar || canChangeStatus || isManagerOrOwner) ? `
                 <div class="pt-2 border-t flex flex-wrap gap-2">
-                  <button type="button" onclick="App.openCarFormModal('${carIdEsc}')" class="flex-1 btn-luxury-accent font-black py-2.5 px-3 rounded-xl text-xs inline-flex items-center justify-center gap-1.5">
-                    ${UiIcons.get('pencil', 'w-3.5 h-3.5')}
-                    <span>تعديل البيانات</span>
-                  </button>
-                  ${role === 'SuperAdmin' ? `
+                  ${canEditCar ? `
+                    <button type="button" onclick="App.openCarFormModal('${carIdEsc}')" class="flex-1 btn-luxury-accent font-black py-2.5 px-3 rounded-xl text-xs inline-flex items-center justify-center gap-1.5">
+                      ${UiIcons.get('pencil', 'w-3.5 h-3.5')}
+                      <span>تعديل البيانات</span>
+                    </button>
+                  ` : ''}
+                  ${canChangeStatus ? `
+                    <button type="button" onclick="App.toggleCarReservedStatus('${carIdEsc}')" class="flex-1 btn-luxury-outline font-black py-2.5 px-3 rounded-xl text-xs inline-flex items-center justify-center gap-1.5">
+                      ${UiIcons.get(car.isReserved ? 'unlock' : 'lock', 'w-3.5 h-3.5 text-accent')}
+                      <span>${car.isReserved ? 'إعادة لإتاحة' : 'تحويل لمحجوزة'}</span>
+                    </button>
+                  ` : ''}
+                  ${isManagerOrOwner ? `
                     <button type="button" onclick="App.directSellCar('${carIdEsc}')" class="flex-1 btn-luxury-whatsapp font-black py-2.5 px-3 rounded-xl text-xs inline-flex items-center justify-center gap-1.5">
                       ${UiIcons.get('tag', 'w-3.5 h-3.5')}
                       <span>بيع مباشر (كاش)</span>
                     </button>
+                    <button type="button" onclick="App.deleteCar('${carIdEsc}')" class="btn-luxury-outline text-rose-700 font-black py-2.5 px-3 rounded-xl text-xs inline-flex items-center justify-center gap-1">
+                      ${UiIcons.get('trash', 'w-3.5 h-3.5')}
+                      <span>حذف</span>
+                    </button>
                   ` : ''}
-                  <button type="button" onclick="App.deleteCar('${carIdEsc}')" class="btn-luxury-outline text-rose-700 font-black py-2.5 px-3 rounded-xl text-xs inline-flex items-center justify-center gap-1">
-                    ${UiIcons.get('trash', 'w-3.5 h-3.5')}
-                    <span>حذف</span>
-                  </button>
                 </div>
               ` : ''}
             </div>
@@ -479,6 +508,7 @@ const CarDetailsUI = {
             </div>
           </div>
         ` : ''}
+        </div>
       </div>
     `);
 
@@ -582,46 +612,79 @@ const CarDetailsUI = {
     const interestInput = document.getElementById('calc-interest');
     const resEl = document.getElementById('calc-result');
     const noteEl = document.getElementById('calc-financed-note');
-    const maxM = car.maxInstallmentMonths || 60;
+    const maxM = Math.min(120, Math.max(12, Math.round(Number(car.maxInstallmentMonths) || 84)));
 
     this.currentCalcState.programName = UiIcons.stripEmoji(INSTALLMENT_PROGRAMS.BUSINESS.name);
 
     const compute = (fromSlider = false) => {
-      let d = fromSlider ? Number(slider.value) : Number(downInput.value);
-      if (isNaN(d) || d < 0) d = 0;
-      if (d > car.price) { d = car.price; downInput.value = d; }
-      if (fromSlider) downInput.value = d;
-      else slider.value = Math.min(Math.max(d, Number(slider.min)), Number(slider.max));
+      const rawDownStr = downInput.value;
+      let d = fromSlider ? Number(slider.value) : (rawDownStr === '' ? 0 : Number(rawDownStr));
+      if (!Number.isFinite(d) || d < 0) {
+        d = 0;
+        if (!fromSlider && rawDownStr !== '') downInput.value = '0';
+      }
+      if (d > car.price) {
+        d = car.price;
+        downInput.value = String(d);
+      }
+      if (fromSlider) downInput.value = String(d);
+      else slider.value = String(Math.min(Math.max(d, Number(slider.min)), Number(slider.max)));
 
       downLabel.textContent = d.toLocaleString('ar-EG') + ' ج.م';
 
-      let m = Number(monthsInput.value);
-      if (isNaN(m) || m < 6) m = 6;
-      if (m > maxM) { m = maxM; monthsInput.value = maxM; }
+      let m = Math.round(Number(monthsInput.value));
+      if (!Number.isFinite(m) || m < 6) m = 6;
+      if (m > maxM) {
+        m = maxM;
+        monthsInput.value = String(maxM);
+      }
 
-      let rate = Number(interestInput.value);
-      if (isNaN(rate) || rate < 0) { rate = 0; interestInput.value = 0; }
+      const rawRateStr = interestInput.value;
+      let rate = rawRateStr === '' ? 0 : Number(rawRateStr);
+      if (!Number.isFinite(rate) || rate < 0) {
+        rate = 0;
+        if (rawRateStr !== '') interestInput.value = '0';
+      } else if (rate > 50) {
+        rate = 50;
+        interestInput.value = '50';
+      }
 
       const financed = Math.max(0, car.price - d);
       const totalWithInterest = financed + (financed * (rate / 100) * (m / 12));
-      const monthly = Math.round(totalWithInterest / m);
+      const monthly = financed === 0 ? 0 : Math.round(totalWithInterest / m);
 
-      this.currentCalcState = { ...this.currentCalcState, down: d, months: m, monthly };
-      noteEl.textContent = `المبلغ الممول: ${financed.toLocaleString('ar-EG')} ج.م`;
-      resEl.textContent = monthly.toLocaleString('ar-EG') + ' ج.م / شهر';
+      this.currentCalcState = { ...this.currentCalcState, down: d, months: m, interest: rate, monthly };
+      if (financed === 0) {
+        noteEl.textContent = 'الدفعة المقدمة تغطي كامل سعر السيارة';
+        resEl.textContent = '0 ج.م (شراء كاش)';
+      } else {
+        noteEl.textContent = `المبلغ الممول: ${financed.toLocaleString('ar-EG')} ج.م`;
+        resEl.textContent = monthly.toLocaleString('ar-EG') + ' ج.م / شهر';
+      }
     };
 
     if (slider && downInput) {
       slider.oninput = () => compute(true);
       downInput.oninput = () => compute(false);
+      downInput.onblur = () => {
+        if (downInput.value === '' || Number(downInput.value) < 0) downInput.value = '0';
+        compute(false);
+      };
       monthsInput.oninput = () => compute(false);
       monthsInput.onblur = () => {
-        const m = Number(monthsInput.value);
-        if (isNaN(m) || m < 6) monthsInput.value = 6;
-        else if (m > maxM) monthsInput.value = maxM;
+        const m = Math.round(Number(monthsInput.value));
+        if (!Number.isFinite(m) || m < 6) monthsInput.value = '6';
+        else if (m > maxM) monthsInput.value = String(maxM);
+        else monthsInput.value = String(m);
         compute(false);
       };
       interestInput.oninput = () => compute(false);
+      interestInput.onblur = () => {
+        const r = Number(interestInput.value);
+        if (interestInput.value === '' || !Number.isFinite(r) || r < 0) interestInput.value = '0';
+        else if (r > 50) interestInput.value = '50';
+        compute(false);
+      };
       compute(true);
     }
   },
@@ -715,18 +778,22 @@ const CarDetailsUI = {
     const ti = this._lastInlineTradeIn;
     if (!car || !ti) return;
 
-    CarRepository.addTradeIn({
-      id: 'TI-' + Date.now().toString().slice(-5),
-      brand: ti.oldCarTitle,
-      model: `للاستبدال بـ (${car.brand} ${car.model})`,
-      year: new Date().getFullYear(),
-      km: 'يحدد بالمعاينة',
-      type: 'استبدال مباشر',
-      desc: `الحالة: ${ti.conditionLabel} | النطاق الاسترشادي: من ${ti.minVal.toLocaleString('ar-EG')} إلى ${ti.maxVal.toLocaleString('ar-EG')} ج.م (مشروط بالمعاينة بالمعرض)`,
-      clientName: 'عميل استبدال أونلاين',
-      clientPhone: 'عبر واتساب',
-      requestedAt: new Date().toLocaleString('ar-EG')
-    });
+    const dedupKey = `${car.id}|${ti.oldCarTitle}|${ti.minVal}|${ti.maxVal}`;
+    if (this._lastInlineTradeInSavedKey !== dedupKey) {
+      this._lastInlineTradeInSavedKey = dedupKey;
+      CarRepository.addTradeIn({
+        id: 'TI-' + Date.now().toString().slice(-5),
+        brand: ti.oldCarTitle,
+        model: `للاستبدال بـ (${car.brand} ${car.model})`,
+        year: new Date().getFullYear(),
+        km: 'يحدد بالمعاينة',
+        type: 'استبدال مباشر',
+        desc: `الحالة: ${ti.conditionLabel} | النطاق الاسترشادي: من ${ti.minVal.toLocaleString('ar-EG')} إلى ${ti.maxVal.toLocaleString('ar-EG')} ج.م (مشروط بالمعاينة بالمعرض)`,
+        clientName: 'عميل استبدال أونلاين',
+        clientPhone: 'عبر واتساب',
+        requestedAt: new Date().toLocaleString('ar-EG')
+      });
+    }
 
     const { months, monthly } = this.currentCalcState;
     const msg =
@@ -744,11 +811,18 @@ const CarDetailsUI = {
     const car = CarRepository.getSoldCars().find(c => String(c.id) === String(id));
     if (!car) return;
     App.openModalHtml(`
-      <div class="bg-white rounded-3xl max-w-2xl w-full p-6 shadow-2xl relative max-h-[90vh] overflow-y-auto">
-        <button type="button" onclick="App.closeModal()" aria-label="إغلاق" class="absolute top-4 left-4 bg-slate-200 hover:bg-slate-300 text-slate-900 w-8 h-8 rounded-full inline-flex items-center justify-center transition">
-          ${UiIcons.get('x', 'w-4 h-4')}
-        </button>
-        <div class="bg-emerald-100 text-emerald-900 p-3.5 rounded-2xl mb-4 font-bold text-xs flex flex-wrap justify-between items-center gap-2 border border-emerald-200 mt-6">
+      <div class="elite-modal-card bg-white max-w-2xl">
+        <div class="elite-modal-header">
+          <div class="min-w-0">
+            <h3 class="text-base sm:text-lg font-black text-slate-900 truncate">${escapeHtml(car.brand)} ${escapeHtml(car.model)}</h3>
+            <p class="text-[11px] text-emerald-700 font-bold truncate">أرشيف السيارات المباعة بالمعرض</p>
+          </div>
+          <button type="button" onclick="App.closeModal()" aria-label="إغلاق" class="modal-close-btn">
+            ${UiIcons.get('x', 'w-4 h-4')}
+          </button>
+        </div>
+        <div class="elite-modal-body custom-scroll">
+        <div class="bg-emerald-100 text-emerald-900 p-3.5 rounded-2xl mb-4 font-bold text-xs flex flex-wrap justify-between items-center gap-2 border border-emerald-200">
           <span class="inline-flex items-center gap-1.5">${UiIcons.get('tag', 'w-4 h-4')} هذه السيارة مباعة ومدرجة في أرشيف المعرض</span>
           <span>تاريخ البيع: ${escapeHtml(car.soldAt)} | اعتماد: ${escapeHtml(car.soldBy)}</span>
         </div>
@@ -761,6 +835,7 @@ const CarDetailsUI = {
           <span class="text-xl font-black text-emerald-700">${car.formattedPrice}</span>
         </div>
         <p class="text-xs sm:text-sm text-slate-600 mt-4 leading-relaxed">${escapeHtml(car.description)}</p>
+        </div>
       </div>
     `);
   },
@@ -805,18 +880,21 @@ const CarDetailsUI = {
     const fbShareUrl = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(carUrl)}`;
 
     App.openModalHtml(`
-      <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl relative text-xs space-y-4">
-        <button type="button" onclick="App.closeModal()" aria-label="إغلاق" class="absolute top-4 left-4 bg-slate-200 hover:bg-slate-300 text-slate-900 w-8 h-8 rounded-full inline-flex items-center justify-center transition">
-          ${UiIcons.get('x', 'w-4 h-4')}
-        </button>
-        <div class="flex items-center gap-3 border-b pb-3">
-          <img loading="lazy" decoding="async" src="${escapeHtml(car.imageUrl)}" onerror="this.src='${DEFAULT_CAR_IMAGE}'" class="w-16 h-12 object-cover rounded-xl shrink-0" />
-          <div>
-            <h3 class="font-black text-sm text-slate-900 inline-flex items-center gap-1.5">${UiIcons.get('share', 'w-4 h-4 text-amber-600')} مشاركة بيانات السيارة</h3>
-            <p class="text-blue-900 font-bold mt-0.5">${escapeHtml(car.brand)} ${escapeHtml(car.model)} (${car.year})</p>
+      <div class="elite-modal-card bg-white max-w-md text-xs">
+        <div class="elite-modal-header">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <img loading="lazy" decoding="async" src="${escapeHtml(car.imageUrl)}" onerror="this.src='${DEFAULT_CAR_IMAGE}'" class="w-12 h-9 object-cover rounded-lg shrink-0" />
+            <div class="min-w-0">
+              <h3 class="font-black text-sm text-slate-900 inline-flex items-center gap-1.5 max-w-full">${UiIcons.get('share', 'w-4 h-4 text-amber-600')}<span class="truncate">مشاركة بيانات السيارة</span></h3>
+              <p class="text-blue-900 font-bold text-[11px] truncate">${escapeHtml(car.brand)} ${escapeHtml(car.model)} (${car.year})</p>
+            </div>
           </div>
+          <button type="button" onclick="App.closeModal()" aria-label="إغلاق" class="modal-close-btn">
+            ${UiIcons.get('x', 'w-4 h-4')}
+          </button>
         </div>
 
+        <div class="elite-modal-body custom-scroll space-y-4">
         <div class="bg-emerald-50 border border-emerald-200 text-emerald-900 px-3 py-2 rounded-xl font-bold text-[11px] flex items-center gap-1.5">
           ${UiIcons.get('checkCircle', 'w-4 h-4 text-emerald-600')}
           <span>تم نسخ تفاصيل ورابط السيارة تلقائياً إلى الحافظة (يمكنك عمل لصق Ctrl+V مباشرة).</span>
@@ -857,6 +935,7 @@ const CarDetailsUI = {
             <span>مشاركة على فيسبوك</span>
           </a>
         </div>
+        </div>
       </div>
     `);
   },
@@ -880,24 +959,27 @@ const CarDetailsUI = {
     const estMonthly = car.estimatedMonthlyInstallment;
 
     App.openModalHtml(`
-      <div id="printable-quote-area" class="bg-white rounded-3xl max-w-2xl w-full p-6 sm:p-8 shadow-2xl relative max-h-[92vh] overflow-y-auto custom-scroll border-4 border-slate-900">
-        <div class="flex justify-between items-center pb-4 mb-5 border-b-2 border-slate-900 no-print">
-          <button type="button" onclick="App.openDetails('${carIdEsc}')" class="bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-black px-3.5 py-2 rounded-xl inline-flex items-center gap-1.5 transition">
+      <div id="printable-quote-area" data-print-doc="window-sticker" data-car-id="${carIdEsc}" class="elite-modal-card bg-white max-w-2xl border-4 border-slate-900">
+        <div class="elite-modal-header is-light-header no-print">
+          <button type="button" onclick="App.openDetails('${carIdEsc}')" class="modal-back-btn is-light-surface">
             ${UiIcons.get('arrowRight', 'w-3.5 h-3.5')}
-            <span>العودة لصفحة السيارة</span>
+            <span class="hidden sm:inline">العودة لصفحة السيارة</span>
+            <span class="sm:hidden">رجوع</span>
           </button>
-          <div class="flex items-center gap-2">
-            <button type="button" onclick="App.printDocument()" class="bg-blue-950 hover:bg-blue-900 text-amber-400 text-xs font-black px-4 py-2 rounded-xl inline-flex items-center gap-1.5 shadow-md transition">
+          <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+            <button type="button" onclick="App.printDocument()" class="bg-blue-950 hover:bg-blue-900 text-amber-400 text-xs font-black px-3 sm:px-4 py-2.5 rounded-xl inline-flex items-center gap-1.5 shadow-md transition whitespace-nowrap">
               ${UiIcons.get('printer', 'w-4 h-4')}
-              <span>طباعة ملصق الزجاج (A4)</span>
+              <span class="hidden sm:inline">طباعة ملصق الزجاج (A4)</span>
+              <span class="sm:hidden">طباعة (A4)</span>
             </button>
-            <button type="button" onclick="App.closeModal()" aria-label="إغلاق" class="bg-slate-200 hover:bg-slate-300 text-slate-900 w-8 h-8 rounded-full inline-flex items-center justify-center transition">
+            <button type="button" onclick="App.closeModal()" aria-label="إغلاق" class="modal-close-btn is-light-surface">
               ${UiIcons.get('x', 'w-4 h-4')}
             </button>
           </div>
         </div>
 
-        <div class="bg-slate-950 text-white p-5 rounded-2xl flex justify-between items-center mb-5">
+        <div class="elite-modal-body custom-scroll">
+        <div class="print-hide-dup bg-slate-950 text-white p-5 rounded-2xl flex justify-between items-center mb-5">
           <div class="flex items-center gap-3">
             <div class="bg-amber-400 text-slate-950 w-12 h-12 rounded-2xl flex items-center justify-center">
               ${UiIcons.get('car', 'w-6 h-6')}
@@ -911,6 +993,10 @@ const CarDetailsUI = {
             <span class="block text-[10px] text-slate-400 font-bold">كود السيارة بالمعرض</span>
             <span class="font-mono font-black text-sm sm:text-base text-amber-400 bg-slate-900 px-3 py-1 rounded-xl border border-slate-700 inline-block mt-0.5">${carIdEsc}</span>
           </div>
+        </div>
+        <div class="print-only-block hidden justify-between items-center bg-slate-100 border border-slate-300 px-4 py-2.5 rounded-xl mb-4">
+          <span class="font-black text-sm text-slate-900">ملصق الزجاج المعتمد — بطاقة المواصفات والفحص الهندسي</span>
+          <span class="font-mono font-black text-xs text-slate-900 bg-white px-2.5 py-1 rounded-lg border border-slate-300">كود: ${carIdEsc}</span>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-12 gap-4 items-center bg-slate-50 p-5 rounded-2xl border-2 border-slate-200 mb-5">
@@ -962,11 +1048,12 @@ const CarDetailsUI = {
             <p class="text-[11px] text-slate-200 font-bold leading-relaxed">
               افتح ملف السيارة على هاتفك لحساب القسط الشهري المناسب لك أو طلب الحجز الفوري
             </p>
-            <div class="flex items-center justify-center gap-2.5 mt-1 pt-2 border-t border-slate-700/80">
+            <div class="print-hide-dup flex items-center justify-center gap-2.5 mt-1 pt-2 border-t border-slate-700/80">
               <img src="./logo.jpg" alt="أبو بهاء" class="w-10 h-10 rounded-xl border border-amber-500 object-cover shrink-0" />
               <div class="text-[10px] text-amber-300 font-bold leading-relaxed text-right">${escapeHtml(DEALER_ADDRESS)}<br><span class="font-mono text-white">${escapeHtml(DEALER_PHONES_DISPLAY)}</span></div>
             </div>
           </div>
+        </div>
         </div>
       </div>
     `);
@@ -984,34 +1071,37 @@ const CarDetailsUI = {
     const cleanBadge = UiIcons.stripEmoji(car.inspectionBadge);
 
     App.openModalHtml(`
-      <div id="printable-quote-area" class="bg-white rounded-3xl max-w-3xl w-full p-6 sm:p-8 shadow-2xl relative max-h-[92vh] overflow-y-auto custom-scroll border-4 border-slate-900 text-xs leading-relaxed">
-        <div class="flex flex-wrap justify-between items-center gap-2 pb-4 mb-5 border-b-2 border-slate-900 no-print">
-          <button type="button" onclick="App.openDetails('${carIdEsc}')" class="bg-slate-100 hover:bg-slate-200 text-slate-800 font-black px-3.5 py-2 rounded-xl inline-flex items-center gap-1.5 transition">
+      <div id="printable-quote-area" data-print-doc="inspection-cert" data-car-id="${carIdEsc}" class="elite-modal-card bg-white max-w-3xl border-4 border-slate-900 text-xs leading-relaxed">
+        <div class="elite-modal-header is-light-header no-print">
+          <button type="button" onclick="App.openDetails('${carIdEsc}')" class="modal-back-btn is-light-surface">
             ${UiIcons.get('arrowRight', 'w-3.5 h-3.5')}
-            <span>العودة لصفحة السيارة</span>
+            <span class="hidden sm:inline">العودة لصفحة السيارة</span>
+            <span class="sm:hidden">رجوع</span>
           </button>
-          <div class="flex items-center gap-2">
-            <button type="button" onclick="App.printDocument()" class="bg-blue-950 hover:bg-blue-900 text-amber-400 font-black px-5 py-2 rounded-xl shadow-md inline-flex items-center gap-1.5 transition">
+          <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+            <button type="button" onclick="App.printDocument()" class="bg-blue-950 hover:bg-blue-900 text-amber-400 font-black px-3 sm:px-4 py-2.5 rounded-xl shadow-md inline-flex items-center gap-1.5 transition whitespace-nowrap">
               ${UiIcons.get('printer', 'w-4 h-4')}
-              <span>طباعة شهادة الفحص المعتمدة (A4)</span>
+              <span class="hidden sm:inline">طباعة شهادة الفحص المعتمدة (A4)</span>
+              <span class="sm:hidden">طباعة الشهادة (A4)</span>
             </button>
-            <button type="button" onclick="App.closeModal()" aria-label="إغلاق" class="bg-slate-200 hover:bg-slate-300 text-slate-900 w-8 h-8 rounded-full inline-flex items-center justify-center transition">
+            <button type="button" onclick="App.closeModal()" aria-label="إغلاق" class="modal-close-btn is-light-surface">
               ${UiIcons.get('x', 'w-4 h-4')}
             </button>
           </div>
         </div>
 
-        <div class="bg-slate-950 text-white p-5 rounded-2xl flex justify-between items-center mb-5">
+        <div class="elite-modal-body custom-scroll">
+        <div class="bg-slate-950 text-white p-4 sm:p-5 rounded-2xl flex justify-between items-center gap-3 mb-5">
           <div class="flex items-center gap-3">
-            <div class="bg-amber-400 text-slate-950 w-12 h-12 rounded-2xl flex items-center justify-center">
+            <div class="bg-amber-400 text-slate-950 w-12 h-12 rounded-2xl flex items-center justify-center shrink-0">
               ${UiIcons.get('shieldCheck', 'w-6 h-6')}
             </div>
             <div>
-              <h2 class="text-lg sm:text-xl font-black">شهادة الفحص الهندسي وضمان الفابريكة</h2>
-              <p class="text-[11px] text-amber-400 font-bold">${escapeHtml(DEALER_BRAND_NAME)} — مركز الفحص الفني المعتمد</p>
+              <h2 class="text-base sm:text-xl font-black">شهادة الفحص الهندسي وضمان الفابريكة</h2>
+              <p class="text-[11px] text-amber-400 font-bold">مركز الفحص الفني المعتمد (4 محاور + 6 مناطق دهان)</p>
             </div>
           </div>
-          <div class="text-left">
+          <div class="text-left shrink-0">
             <span class="block text-[10px] text-slate-300 font-bold">رقم الشهادة: ${certCode}</span>
             <span class="block text-[11px] text-amber-300 font-black mt-0.5">تاريخ الإصدار: ${today}</span>
           </div>
@@ -1075,72 +1165,134 @@ const CarDetailsUI = {
           <div>ختم المعرض المعتمد<br><br>................................</div>
           <div>توقيع العميل بالاطلاع<br><br>................................</div>
         </div>
+        </div>
       </div>
     `);
   },
 
-  openInstallmentPlansModal(carId, customDownPct = null) {
+  openInstallmentPlansModal(carId, customDownPct = null, customInterestRate = null) {
     const { car } = CarRepository.findCarAnywhere(carId);
     if (!car) return;
 
     const carIdEsc = escapeHtml(car.id);
-    const currentDownInput = Number(document.getElementById('calc-down')?.value) || Math.round(car.price * 0.30);
-    const downAmount = customDownPct ? Math.round(car.price * customDownPct) : currentDownInput;
-    const downPctLabel = car.price > 0 ? Math.round((downAmount / car.price) * 100) : 30;
-    const interestRate = Number(document.getElementById('calc-interest')?.value) || 14.5;
+    const downEl = document.getElementById('calc-down');
+    let currentDownInput;
+    if (downEl && downEl.value !== '') {
+      const parsedDown = Number(downEl.value);
+      currentDownInput = Number.isFinite(parsedDown)
+        ? Math.min(car.price, Math.max(0, parsedDown))
+        : Math.round(car.price * 0.30);
+    } else if (Number.isFinite(this.currentCalcState?.down) && this.activeCalcCarPrice === car.price) {
+      currentDownInput = Math.min(car.price, Math.max(0, this.currentCalcState.down));
+    } else {
+      currentDownInput = Math.round(car.price * 0.30);
+    }
+
+    const hasCustomPct = customDownPct !== null && customDownPct !== undefined && Number.isFinite(Number(customDownPct));
+    const downAmount = hasCustomPct
+      ? Math.min(car.price, Math.max(0, Math.round(car.price * Number(customDownPct))))
+      : currentDownInput;
+    const downPctLabel = car.price > 0 ? Math.round((downAmount / car.price) * 100) : 0;
+
+    const interestEl = document.getElementById('calc-interest');
+    let interestRate;
+    if (customInterestRate !== null && customInterestRate !== undefined && Number.isFinite(Number(customInterestRate))) {
+      interestRate = Math.min(50, Math.max(0, Number(customInterestRate)));
+    } else if (interestEl && interestEl.value !== '') {
+      const parsedRate = Number(interestEl.value);
+      interestRate = Number.isFinite(parsedRate) ? Math.min(50, Math.max(0, parsedRate)) : 14.5;
+    } else if (Number.isFinite(this.currentCalcState?.interest)) {
+      interestRate = Math.min(50, Math.max(0, this.currentCalcState.interest));
+    } else {
+      interestRate = 14.5;
+    }
+    this.currentCalcState.interest = interestRate;
+
     const financed = Math.max(0, car.price - downAmount);
-    const adminFees = Math.round((financed * 0.025) / 500) * 500;
-    const maxMonths = Math.min(60, car.maxInstallmentMonths || 60);
+    const adminFees = financed === 0 ? 0 : Math.round((financed * 0.025) / 500) * 500;
+    const maxMonths = Math.min(120, Math.max(12, Math.round(Number(car.maxInstallmentMonths) || 84)));
 
-    const durations = [
-      { months: 12, title: 'خطة سنة واحدة (12 شهراً)', badge: 'أقل فائدة إجمالية' },
-      { months: 36, title: 'خطة 3 سنوات (36 شهراً)', badge: 'الأكثر طلباً وتوازناً' },
-      { months: maxMonths, title: `خطة ${Math.round(maxMonths / 12)} سنوات (${maxMonths} شهراً)`, badge: 'أقل قسط شهري مريح' }
-    ];
+    // Build deduplicated duration plans strictly respecting car.maxInstallmentMonths
+    const baseSteps = maxMonths <= 60 ? [12, 24, 36, 48, 60] : [12, 36, 60, 72, 84];
+    let rawMonths = baseSteps.filter(m => m < maxMonths);
+    rawMonths.push(maxMonths);
+    rawMonths = [...new Set(rawMonths)].sort((a, b) => a - b);
+    if (rawMonths.length > 4) {
+      if (maxMonths === 60) rawMonths = [12, 24, 36, 60];
+      else if (maxMonths === 84) rawMonths = [12, 36, 60, 84];
+      else rawMonths = [rawMonths[0], rawMonths[1], rawMonths[rawMonths.length - 2], maxMonths];
+    }
 
-    const plans = durations.map(d => {
-      const totalInterest = financed * (interestRate / 100) * (d.months / 12);
+    const formatDurationTitle = (m) => {
+      if (m === 12) return 'خطة سنة واحدة (12 شهراً)';
+      if (m === 24) return 'خطة سنتين (24 شهراً)';
+      if (m % 12 === 0) return `خطة ${m / 12} سنوات (${m} شهراً)`;
+      return `خطة ${m} شهراً`;
+    };
+
+    const plans = rawMonths.map((m, idx) => {
+      let badge = 'قسط مريح ومناسب';
+      let isFeatured = false;
+      if (idx === 0 && rawMonths.length > 1) {
+        badge = 'أقل فائدة إجمالية';
+      } else if (m === 36) {
+        badge = 'الأكثر طلباً وتوازناً';
+        isFeatured = true;
+      } else if (idx === rawMonths.length - 1) {
+        badge = 'أطول فترة سداد متاحة';
+      }
+      const totalInterest = financed * (interestRate / 100) * (m / 12);
       const totalPayable = financed + totalInterest;
-      const monthly = Math.round(totalPayable / d.months);
-      return { ...d, monthly, totalPayable: Math.round(totalPayable) };
+      const monthly = financed === 0 ? 0 : Math.round(totalPayable / m);
+      return { months: m, title: formatDurationTitle(m), badge, isFeatured, monthly, totalPayable: Math.round(totalPayable) };
     });
 
+    const plansGridClass = plans.length <= 2
+      ? 'grid-cols-1 sm:grid-cols-2'
+      : (plans.length === 3 ? 'grid-cols-1 sm:grid-cols-3' : 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-4');
+
     App.openModalHtml(`
-      <div id="printable-quote-area" class="bg-white rounded-3xl max-w-3xl w-full p-6 sm:p-8 shadow-2xl relative max-h-[92vh] overflow-y-auto custom-scroll border-4 border-slate-900 text-xs leading-relaxed">
-        <div class="flex flex-wrap justify-between items-center gap-2 pb-4 mb-5 border-b-2 border-slate-900 no-print">
-          <button type="button" onclick="App.openDetails('${carIdEsc}')" class="bg-slate-100 hover:bg-slate-200 text-slate-800 font-black px-3.5 py-2 rounded-xl inline-flex items-center gap-1.5 transition">
+      <div id="printable-quote-area" data-print-doc="installment-plans" data-car-id="${carIdEsc}" class="elite-modal-card bg-white max-w-3xl border-4 border-slate-900 text-xs leading-relaxed">
+        <div class="elite-modal-header is-light-header no-print">
+          <button type="button" onclick="App.openDetails('${carIdEsc}')" class="modal-back-btn is-light-surface">
             ${UiIcons.get('arrowRight', 'w-3.5 h-3.5')}
-            <span>العودة لحاسبة السيارة</span>
+            <span class="hidden sm:inline">العودة لحاسبة السيارة</span>
+            <span class="sm:hidden">رجوع</span>
           </button>
-          <div class="flex items-center gap-2">
-            <button type="button" onclick="App.printDocument()" class="bg-blue-950 hover:bg-blue-900 text-amber-400 font-black px-4 py-2 rounded-xl shadow-md inline-flex items-center gap-1.5 transition">
+          <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+            <button type="button" onclick="App.printDocument()" class="bg-blue-950 hover:bg-blue-900 text-amber-400 font-black px-3 sm:px-4 py-2.5 rounded-xl shadow-md inline-flex items-center gap-1.5 transition whitespace-nowrap">
               ${UiIcons.get('printer', 'w-4 h-4')}
-              <span>طباعة جدول الخطط (A4)</span>
+              <span class="hidden sm:inline">طباعة جدول الخطط (A4)</span>
+              <span class="sm:hidden">طباعة (A4)</span>
             </button>
-            <button type="button" onclick="App.closeModal()" aria-label="إغلاق" class="bg-slate-200 hover:bg-slate-300 text-slate-900 w-8 h-8 rounded-full inline-flex items-center justify-center transition">
+            <button type="button" onclick="App.closeModal()" aria-label="إغلاق" class="modal-close-btn is-light-surface">
               ${UiIcons.get('x', 'w-4 h-4')}
             </button>
           </div>
         </div>
 
-        <div class="bg-slate-950 text-white p-5 rounded-2xl flex justify-between items-center mb-5">
+        <div class="elite-modal-body custom-scroll">
+        <div class="bg-slate-950 text-white p-5 rounded-2xl flex flex-wrap justify-between items-center gap-3 mb-5">
           <div>
             <h2 class="text-lg sm:text-xl font-black inline-flex items-center gap-2">${UiIcons.get('table', 'w-5 h-5 text-amber-400')} جدول مقارنة خطط التمويل والتقسيط</h2>
             <p class="text-xs text-amber-400 font-bold mt-0.5">${escapeHtml(car.brand)} ${escapeHtml(car.model)} (موديل ${car.year}) — السعر النقدي: ${car.formattedPrice}</p>
           </div>
-          <span class="bg-amber-400 text-slate-950 font-black px-3 py-1 rounded-xl text-xs">مقدم ${downPctLabel}%</span>
+          <div class="flex items-center gap-1.5">
+            <span class="bg-amber-400 text-slate-950 font-black px-3 py-1 rounded-xl text-xs">مقدم ${downPctLabel}%</span>
+            <span class="bg-white/15 text-white font-black px-2.5 py-1 rounded-xl text-xs">فائدة ${interestRate}%</span>
+          </div>
         </div>
 
         <div class="flex flex-wrap items-center justify-between gap-2 bg-amber-50 p-3 rounded-2xl border border-amber-200 mb-5 no-print">
           <span class="font-black text-amber-950 inline-flex items-center gap-1.5">${UiIcons.get('zap', 'w-4 h-4 text-amber-600')} جرب تغيير نسبة الدفعة المقدمة لمقارنة الأقساط:</span>
-          <div class="flex gap-1.5">
+          <div class="flex flex-wrap gap-1.5">
             ${[20, 30, 40, 50].map(pct => `
-              <button type="button" onclick="App.openInstallmentPlansModal('${carIdEsc}', ${pct / 100})" class="px-3 py-1.5 rounded-xl font-black ${downPctLabel === pct ? 'bg-blue-950 text-amber-400' : 'bg-white border text-slate-800'}">مقدم ${pct}%</button>
+              <button type="button" onclick="App.openInstallmentPlansModal('${carIdEsc}', ${pct / 100}, ${interestRate})" class="px-3 py-1.5 rounded-xl font-black ${downPctLabel === pct ? 'bg-blue-950 text-amber-400' : 'bg-white border text-slate-800'}">مقدم ${pct}%</button>
             `).join('')}
           </div>
         </div>
 
-        <div class="grid grid-cols-3 gap-3 bg-slate-50 p-4 rounded-2xl border border-slate-200 mb-5 text-center">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-slate-50 p-4 rounded-2xl border border-slate-200 mb-5 text-center">
           <div>
             <span class="block text-[11px] text-slate-500 font-bold">الدفعة المقدمة (${downPctLabel}%)</span>
             <span class="text-base font-black text-emerald-700">${downAmount.toLocaleString('ar-EG')} ج.م</span>
@@ -1155,16 +1307,16 @@ const CarDetailsUI = {
           </div>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-5">
-          ${plans.map((p, idx) => `
-            <div class="p-4 rounded-2xl border-2 ${idx === 1 ? 'border-amber-400 bg-amber-50/40' : 'border-slate-200 bg-white'} flex flex-col justify-between space-y-3">
+        <div class="grid ${plansGridClass} gap-3 mb-5">
+          ${plans.map(p => `
+            <div class="p-4 rounded-2xl border-2 ${p.isFeatured ? 'border-amber-400 bg-amber-50/40' : 'border-slate-200 bg-white'} flex flex-col justify-between space-y-3">
               <div>
-                <span class="inline-block text-[10px] font-black px-2.5 py-0.5 rounded-full ${idx === 1 ? 'bg-amber-400 text-slate-950' : 'bg-slate-100 text-slate-700'} mb-2">${p.badge}</span>
+                <span class="inline-block text-[10px] font-black px-2.5 py-0.5 rounded-full ${p.isFeatured ? 'bg-amber-400 text-slate-950' : 'bg-slate-100 text-slate-700'} mb-2">${p.badge}</span>
                 <h4 class="font-black text-sm text-slate-900">${p.title}</h4>
               </div>
               <div class="py-3 border-y border-slate-200">
                 <span class="block text-[10px] text-slate-500 font-bold">القسط الشهري الثابت</span>
-                <span class="text-xl font-black text-blue-950">${p.monthly.toLocaleString('ar-EG')} ج.م</span>
+                <span class="text-xl font-black text-blue-950">${financed === 0 ? 'كاش بالكامل' : `${p.monthly.toLocaleString('ar-EG')} ج.م`}</span>
               </div>
               <div class="text-[11px] text-slate-600 font-bold">
                 عدد الأقساط: <b>${p.months} قسطاً شهرياً</b>
@@ -1174,8 +1326,9 @@ const CarDetailsUI = {
         </div>
 
         <p class="text-[11px] text-slate-500 font-bold bg-slate-50 p-3 rounded-xl border">
-          * الأقساط الموضحة أعلاه استرشادية وفق معدل الفائدة السنوي (${interestRate}%)، وتخضع للموافقة الائتمانية النهائية للبنك أو شركة التمويل.
+          * الأقساط الموضحة أعلاه استرشادية وفق معدل الفائدة السنوي (${interestRate}%)، وتُحدد المدة القصوى للتقسيط (${maxMonths} شهراً لهذه السيارة — وتصل بالمعرض حتى 84 شهراً / 7 سنوات) وفق سنة الصنع ونظام التمويل والموافقة الائتمانية النهائية للبنك أو شركة التمويل.
         </p>
+        </div>
       </div>
     `);
   },
@@ -1203,17 +1356,31 @@ const CarDetailsUI = {
       `#أبو_بهاء_لتجارة_السيارات #سيارات_أسيوط #تقسيط_سيارات #استبدال_سيارات #${car.brand.replace(/\s+/g, '_')}`;
 
     App.openModalHtml(`
-      <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl relative text-xs space-y-4">
-        <button type="button" onclick="App.openDetails('${escapeHtml(car.id)}')" aria-label="رجوع" class="absolute top-4 left-4 bg-slate-200 hover:bg-slate-300 text-slate-900 w-8 h-8 rounded-full inline-flex items-center justify-center transition">
-          ${UiIcons.get('x', 'w-4 h-4')}
-        </button>
-        <h3 class="font-black text-base text-slate-900 inline-flex items-center gap-2">${UiIcons.get('megaphone', 'w-4 h-4 text-amber-600')} استوديو إعلانات السوشيال ميديا (فيسبوك / انستجرام)</h3>
+      <div class="elite-modal-card bg-white max-w-lg text-xs">
+        <div class="elite-modal-header">
+          <div class="flex items-center gap-2 min-w-0">
+            <button type="button" onclick="App.openDetails('${escapeHtml(car.id)}')" aria-label="العودة للسيارة" class="modal-back-btn">
+              ${UiIcons.get('arrowRight', 'w-3.5 h-3.5')}
+              <span>رجوع</span>
+            </button>
+            <h3 class="font-black text-sm sm:text-base text-slate-900 inline-flex items-center gap-1.5 min-w-0">
+              ${UiIcons.get('megaphone', 'w-4 h-4 text-amber-600')}
+              <span class="truncate">استوديو إعلانات السوشيال ميديا</span>
+            </h3>
+          </div>
+          <button type="button" onclick="App.closeModal()" aria-label="إغلاق" class="modal-close-btn">
+            ${UiIcons.get('x', 'w-4 h-4')}
+          </button>
+        </div>
+
+        <div class="elite-modal-body custom-scroll space-y-4">
         <p class="text-slate-500">تم توليد إعلان تسويقي جاهز للنشر شامل تفاصيل الفحص والقسط والهاشتاجات:</p>
         <textarea id="social-ad-textarea" class="w-full h-64 p-3.5 rounded-2xl border bg-slate-50 font-semibold leading-relaxed text-slate-800">${escapeHtml(adText)}</textarea>
         <button type="button" onclick="App.copyAdTextarea()" class="w-full bg-blue-950 hover:bg-blue-900 text-amber-400 font-black py-3 rounded-xl shadow flex items-center justify-center gap-2">
           ${UiIcons.get('copy', 'w-4 h-4')}
           <span>نسخ الإعلان بالكامل للنشر</span>
         </button>
+        </div>
       </div>
     `);
   }

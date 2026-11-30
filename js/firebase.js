@@ -7,6 +7,7 @@ class FirebaseCloudService {
   static CONFIG_KEY = STORAGE_KEYS.FIREBASE_CONFIG;
   static COLLECTION = 'elite_state';
   static MAIN_DOC = 'main_store';
+  static AUDIT_DOC = 'audit_logs';
   static CHUNK_PREFIX = 'main_store_chunk_';
   static CHUNK_SIZE = 5;
   static DEFAULT_CONFIG = FIREBASE_DEFAULT_CONFIG;
@@ -19,6 +20,139 @@ class FirebaseCloudService {
   static _isWritingCloud = false;
   static _writeLockTimer = null;
   static unsubscribers = [];
+
+  // ---- Offline resilience: pending local edits (Zero Data Loss) -----------
+  static PENDING_KEY = 'abu_bahaa_pending_offline_sync_v1';
+  static _connectivityBound = false;
+  static _flushing = false;
+  static _lastNetState = null;
+
+  /** True when an admin edited data while offline / unsynced: local copy is authoritative until pushed. */
+  static hasPendingOfflineSync() {
+    return SafeStorage.get(this.PENDING_KEY, false) === true;
+  }
+
+  static markPendingSync() {
+    if (!this.hasPendingOfflineSync()) {
+      SafeStorage.set(this.PENDING_KEY, true);
+      this.updateNetworkIndicator();
+    }
+  }
+
+  static clearPendingSync() {
+    if (this.hasPendingOfflineSync()) {
+      SafeStorage.remove(this.PENDING_KEY);
+      this.updateNetworkIndicator();
+    }
+  }
+
+  static isBrowserOnline() {
+    return typeof navigator === 'undefined' || navigator.onLine !== false;
+  }
+
+  /** Loads the Firebase SDK on demand (needed when the app was opened offline and the CDN scripts failed). */
+  static async _ensureFirebaseLib() {
+    if (window.firebase && firebase.firestore) return true;
+    if (!this.isBrowserOnline()) return false;
+    const base = 'https://www.gstatic.com/firebasejs/10.13.1/';
+    const files = ['firebase-app-compat.js', 'firebase-firestore-compat.js', 'firebase-storage-compat.js'];
+    try {
+      for (const file of files) {
+        await new Promise((resolve, reject) => {
+          const s = document.createElement('script');
+          s.src = base + file;
+          s.onload = resolve;
+          s.onerror = reject;
+          document.head.appendChild(s);
+        });
+      }
+      return Boolean(window.firebase);
+    } catch (_) {
+      return false;
+    }
+  }
+
+  /** Pushes local (authoritative) data first, then lets realtime hydration resume. */
+  static async flushPendingSync() {
+    if (this._flushing || !this.hasPendingOfflineSync()) return false;
+    if (!this.isConnected || !this.db || !this.isBrowserOnline()) return false;
+    this._flushing = true;
+    try {
+      this.isCloudHydrated = true; // local copy wins until the pending edits are uploaded
+      this.updateNetworkIndicator();
+      const ok = await this.syncToCloud();
+      if (ok) {
+        this.clearPendingSync();
+        if (window.App) App.showToast('تمت مزامنة تعديلاتك المحفوظة محلياً مع النظام بنجاح.', 'success');
+      }
+      return ok;
+    } finally {
+      this._flushing = false;
+      this.updateNetworkIndicator();
+    }
+  }
+
+  static bindConnectivityEvents() {
+    if (this._connectivityBound) return;
+    this._connectivityBound = true;
+
+    window.addEventListener('offline', () => {
+      this.updateNetworkIndicator();
+      if (window.App) App.showToast('انقطع الاتصال بالإنترنت — أي تعديل سيُحفظ محلياً ويُرفع تلقائياً عند عودة الاتصال.', 'warning');
+    });
+
+    window.addEventListener('online', async () => {
+      this.updateNetworkIndicator();
+      try {
+        if (!this.isConnected) {
+          await this.init();
+        } else if (this.hasPendingOfflineSync()) {
+          await this.flushPendingSync();
+          this.startRealtimeListeners();
+        } else if (!this.isCloudHydrated) {
+          await this.pushLocalToCloudIfEmpty();
+          this.startRealtimeListeners();
+        }
+        if (window.App && this.isConnected) App.showToast('عاد الاتصال بالإنترنت.', 'success');
+      } catch (err) {
+        console.warn('Reconnect handling warning:', err);
+      } finally {
+        this.updateNetworkIndicator();
+      }
+    });
+  }
+
+  /** Live footer indicator driven by browser online/offline events + real sync state. */
+  static updateNetworkIndicator() {
+    const wrap = document.getElementById('net-status-wrap');
+    const txt = document.getElementById('net-status-text');
+    if (!wrap || !txt) return;
+
+    let state;
+    let label;
+    if (!this.isBrowserOnline()) {
+      state = 'is-offline';
+      label = 'وضع عدم الاتصال (محفوظ محلياً)';
+    } else if (this.hasPendingOfflineSync()) {
+      state = 'is-syncing';
+      label = 'جاري رفع تعديلاتك المحفوظة...';
+    } else if (this.isConnected && this.isCloudHydrated) {
+      state = 'is-online';
+      label = 'متصل ومُحدّث';
+    } else if (this.isConnected) {
+      state = 'is-checking';
+      label = 'جاري تحديث البيانات...';
+    } else {
+      state = 'is-offline';
+      label = 'وضع محلي مؤقت';
+    }
+
+    wrap.classList.remove('is-online', 'is-offline', 'is-syncing', 'is-checking');
+    wrap.classList.add(state);
+    txt.textContent = label;
+    wrap.setAttribute('title', label);
+    this._lastNetState = state;
+  }
 
   static getSavedConfig() {
     const saved = SafeStorage.get(this.CONFIG_KEY, null);
@@ -69,7 +203,7 @@ class FirebaseCloudService {
 
     const parsed = JSON.parse(candidate);
     if (!this._isValidConfigObj(parsed)) {
-      throw new Error('إعدادات Firebase ينقصها apiKey أو projectId.');
+      throw new Error('بيانات الاتصال غير مكتملة.');
     }
     return parsed;
   }
@@ -85,6 +219,8 @@ class FirebaseCloudService {
   }
 
   static init() {
+    this.bindConnectivityEvents();
+    this.updateNetworkIndicator();
     const cfg = this.getSavedConfig();
     if (this._isValidConfigObj(cfg)) {
       return this.connect(cfg, false);
@@ -95,8 +231,9 @@ class FirebaseCloudService {
 
   static async connect(configObj, showNotification = true) {
     try {
-      if (!window.firebase) throw new Error('مكتبة Firebase غير محملة');
-      if (!this._isValidConfigObj(configObj)) throw new Error('بيانات إعدادات Firebase غير مكتملة');
+      if (!window.firebase) await this._ensureFirebaseLib();
+      if (!window.firebase) throw new Error('خدمة المزامنة غير متاحة حالياً');
+      if (!this._isValidConfigObj(configObj)) throw new Error('بيانات إعدادات الاتصال غير مكتملة');
 
       // Stop active listeners before switching/reinitializing
       this.unsubscribers.forEach(unsub => { try { unsub(); } catch (_) {} });
@@ -129,18 +266,21 @@ class FirebaseCloudService {
 
       await this.pushLocalToCloudIfEmpty();
       this.startRealtimeListeners();
+      if (window.AuthService && AuthService.isManagerOrOwner()) {
+        this.fetchAuditLogsFromCloud();
+      }
 
       if (showNotification && window.App) {
-        App.showToast('متصل', 'success');
+        App.showToast('متصل بالنظام بنجاح', 'success');
       }
       return true;
     } catch (err) {
-      console.error('Firebase Init Error:', err);
+      console.error('Sync Init Error:', err);
       this.isConnected = false;
       this.isCloudHydrated = false;
       this.updateStatusIndicator();
       if (showNotification && window.App) {
-        App.showToast('❌ تعذر الاتصال بـ Firebase، تأكد من الإعدادات والإنترنت.', 'error');
+        App.showToast('تعذر الاتصال بالخادم، تأكد من الإعدادات والإنترنت.', 'error');
       }
       return false;
     }
@@ -153,7 +293,7 @@ class FirebaseCloudService {
     this.isCloudHydrated = false;
     this.updateStatusIndicator();
     if (window.App) {
-      App.showToast('🔌 تم فصل السحابة مؤقتاً والعودة للتخزين المحلي.', 'warning');
+      App.showToast('تم إيقاف المزامنة مؤقتاً والعمل بالوضع المحلي.', 'warning');
     }
   }
 
@@ -162,16 +302,17 @@ class FirebaseCloudService {
     const txt = document.getElementById('cloud-text');
     const badge = document.getElementById('cloud-status-badge');
     if (dot && txt && badge) {
-      if (this.isConnected) {
+      if (this.isConnected && this.isBrowserOnline()) {
         dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
         txt.textContent = 'متصل';
         badge.className = 'bg-emerald-950/90 hover:bg-emerald-900 text-emerald-300 border border-emerald-500/40 text-[10px] px-2.5 py-0.5 rounded-full font-bold inline-flex items-center gap-1.5 cursor-pointer transition';
       } else {
         dot.className = 'w-2 h-2 rounded-full bg-amber-400';
-        txt.textContent = 'محلي مؤقت';
+        txt.textContent = this.isBrowserOnline() ? 'محلي مؤقت' : 'غير متصل';
         badge.className = 'bg-slate-800/90 hover:bg-slate-700 text-slate-300 border border-slate-600 text-[10px] px-2.5 py-0.5 rounded-full font-bold inline-flex items-center gap-1.5 cursor-pointer transition';
       }
     }
+    this.updateNetworkIndicator();
     if (window.AdminDrawerUI && typeof AdminDrawerUI.syncHeaderAndDrawer === 'function') {
       AdminDrawerUI.syncHeaderAndDrawer();
     }
@@ -187,7 +328,10 @@ class FirebaseCloudService {
     if (Array.isArray(data.archivedTradeIns)) SafeStorage.set(CarRepository.ARCHIVED_TRADEIN_KEY, data.archivedTradeIns);
     if (Array.isArray(data.crmLeads)) SafeStorage.set(CarRepository.CRM_KEY, data.crmLeads);
     if (Array.isArray(data.staffFavorites)) SafeStorage.set(CarRepository.STAFF_FAVS_KEY, data.staffFavorites);
-    if (Array.isArray(data.admins) && data.admins.length > 0) SafeStorage.set(AuthService.DB_KEY, data.admins);
+    if (Array.isArray(data.admins) && data.admins.length > 0) {
+      SafeStorage.set(AuthService.DB_KEY, AuthService.normalizeAdminsList(data.admins));
+      AuthService.checkActiveSessionIntegrity();
+    }
   }
 
   static async _fetchChunkWithRetry(chunkIndex) {
@@ -285,6 +429,7 @@ class FirebaseCloudService {
     SafeStorage.sanitizeCorruptedStorage();
     this._saveMeta(mainData.updatedAt, mainData.chunkHashes);
     this.isCloudHydrated = true;
+    this.updateNetworkIndicator();
 
     if (window.App) {
       App.syncAll(false);
@@ -303,6 +448,12 @@ class FirebaseCloudService {
         AuthService.initDB();
         this.isCloudHydrated = true;
         await this.syncToCloud();
+      } else if (this.hasPendingOfflineSync()) {
+        // Zero Data Loss: upload edits made offline FIRST, never overwrite them with cloud data
+        await this.flushPendingSync();
+        if (!this.hasPendingOfflineSync()) {
+          await this._hydrateAllChunksAndApply(snap.data());
+        }
       } else {
         await this._hydrateAllChunksAndApply(snap.data());
       }
@@ -310,11 +461,21 @@ class FirebaseCloudService {
       // Strict hydration safety: never allow writes over cloud if initial read failed
       this.isCloudHydrated = false;
       console.warn('Firestore initial hydration paused due to read error:', e);
+    } finally {
+      this.updateNetworkIndicator();
     }
   }
 
   static async syncToCloud() {
-    if (!this.isConnected || !this.db || !this.isCloudHydrated) return false;
+    const adminEditing = Boolean(window.AuthService && AuthService.isLogged());
+
+    const cannotReachCloud = !this.isConnected || !this.db || !this.isBrowserOnline();
+    if (cannotReachCloud || !this.isCloudHydrated) {
+      // Admin edit that cannot reach the cloud right now: keep it safe locally and flag it for upload.
+      // (A transient "online but still hydrating" window is not flagged, to avoid pushing stale cache.)
+      if (adminEditing && cannotReachCloud) this.markPendingSync();
+      return false;
+    }
 
     clearTimeout(this._writeLockTimer);
     this._isWritingCloud = true;
@@ -380,9 +541,11 @@ class FirebaseCloudService {
 
       await this.db.collection(this.COLLECTION).doc(this.MAIN_DOC).set(mainPayload);
       this._saveMeta(nowIso, mainPayload.chunkHashes);
+      this.clearPendingSync();
       return true;
     } catch (e) {
       console.warn('Cloud Sync Sharded Write Error:', e);
+      if (adminEditing) this.markPendingSync();
       return false;
     } finally {
       this._writeLockTimer = setTimeout(() => {
@@ -397,7 +560,12 @@ class FirebaseCloudService {
     this.unsubscribers = [];
 
     const unsub = this.db.collection(this.COLLECTION).doc(this.MAIN_DOC).onSnapshot(async (doc) => {
-      if (this._isWritingCloud) return;
+      if (this._isWritingCloud || this._flushing) return;
+      if (this.hasPendingOfflineSync()) {
+        // Local offline edits are authoritative: upload them before any cloud data can overwrite local storage
+        if (this.isBrowserOnline()) await this.flushPendingSync();
+        return;
+      }
       if (doc.exists) {
         try {
           await this._hydrateAllChunksAndApply(doc.data());
@@ -426,6 +594,27 @@ class FirebaseCloudService {
   static deleteCrmDoc(id) {
     if (!this.db || !id) return;
     this.db.collection('crm_leads').doc(String(id)).delete().catch(() => {});
+  }
+
+  // Dedicated Audit Logs document (isolated from main_store so inventory is never touched)
+  static syncAuditLogsToCloud(logs) {
+    if (!this.isConnected || !this.db || !Array.isArray(logs)) return;
+    this.db.collection(this.COLLECTION).doc(this.AUDIT_DOC).set({
+      logs: logs.slice(0, 500),
+      updatedAt: new Date().toISOString()
+    }).catch(() => {});
+  }
+
+  static async fetchAuditLogsFromCloud() {
+    if (!this.isConnected || !this.db) return false;
+    try {
+      const snap = await this.db.collection(this.COLLECTION).doc(this.AUDIT_DOC).get();
+      if (snap && snap.exists && Array.isArray(snap.data()?.logs) && window.AuditService) {
+        AuditService.mergeFromCloud(snap.data().logs);
+        return true;
+      }
+    } catch (_) {}
+    return false;
   }
 
   static async uploadCarImage(file, onProgress) {

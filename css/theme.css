@@ -221,7 +221,8 @@ body.dark-mode table:not(#printable-quote-area *) td {
 /* Keep printable A4 document modals bright and high-contrast even in dark mode */
 body.dark-mode #printable-quote-area,
 body.dark-mode #printable-quote-area .bg-white,
-body.dark-mode #a4-preview-box {
+body.dark-mode #a4-preview-box,
+body.dark-mode #bp-preview-box {
   background-color: #FFFFFF !important;
   color: #111827 !important;
   border-color: #CBD5E1 !important;
@@ -232,6 +233,15 @@ body.dark-mode #printable-quote-area .bg-slate-100\/80,
 body.dark-mode #a4-preview-box .doc-section {
   background-color: #F8FAFC !important;
   color: #111827 !important;
+  border-color: #CBD5E1 !important;
+}
+body.dark-mode #bp-preview-box .bp-a4-sheet {
+  background-color: #FFFFFF !important;
+  color: #0F172A !important;
+  border-color: #0F172A !important;
+}
+body.dark-mode #bp-preview-box table th,
+body.dark-mode #bp-preview-box table td {
   border-color: #CBD5E1 !important;
 }
 body.dark-mode #printable-quote-area .bg-amber-50,

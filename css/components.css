@@ -34,10 +34,11 @@ body.dark-mode .luxury-header .brand-title {
   color: var(--text-soft);
 }
 
-/* Unified Header Controls (Consistent 40px height, Tailwind controls responsive visibility) */
+/* Unified Header Controls (>= 44x44px ergonomic touch targets, Tailwind controls responsive visibility) */
 .header-btn {
-  height: 2.5rem;
-  padding: 0 0.85rem;
+  min-height: 2.75rem;
+  min-width: 2.75rem;
+  padding: 0 0.75rem;
   border-radius: 0.75rem;
   align-items: center;
   justify-content: center;
@@ -68,8 +69,9 @@ body.dark-mode .header-btn:hover {
 }
 
 .header-cta-gold {
-  height: 2.5rem;
-  padding: 0 0.95rem;
+  min-height: 2.75rem;
+  min-width: 2.75rem;
+  padding: 0 0.9rem;
   border-radius: 0.75rem;
   align-items: center;
   justify-content: center;
@@ -108,14 +110,15 @@ body.dark-mode .header-cta-gold:hover {
 }
 
 .header-pill-group {
-  height: 2.5rem;
+  min-height: 2.75rem;
   display: inline-flex;
   align-items: center;
   background: #F8FAFC;
   border: 1px solid #E2E8F0;
   border-radius: 0.75rem;
-  padding: 0.2rem;
-  gap: 0.15rem;
+  padding: 0;
+  gap: 0.125rem;
+  overflow: hidden;
 }
 
 body.dark-mode .header-pill-group {
@@ -124,13 +127,14 @@ body.dark-mode .header-pill-group {
 }
 
 .header-icon-btn {
-  height: 2rem;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 0.3rem;
   padding: 0 0.55rem;
-  border-radius: 0.55rem;
+  border-radius: 0.6rem;
   font-size: 0.72rem;
   font-weight: 800;
   color: #334155;
@@ -524,15 +528,17 @@ body.dark-mode .car-card-media {
 }
 
 .car-glass-action {
-  width: 2.15rem;
-  height: 2.15rem;
-  border-radius: 0.75rem;
+  width: 2.75rem;
+  height: 2.75rem;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  border-radius: 0.85rem;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background: rgba(17, 24, 39, 0.72); /* perf: slightly more opaque instead of backdrop blur */
+  background: rgba(17, 24, 39, 0.74);
   color: #F3F4F6;
-  border: 1px solid rgba(255, 255, 255, 0.2);
+  border: 1px solid rgba(255, 255, 255, 0.22);
   transition: all 0.2s ease;
 }
 
@@ -794,5 +800,954 @@ body.dark-mode .skeleton-shimmer {
   .doc-grid-3,
   .doc-signatures-3 {
     grid-template-columns: 1fr;
+  }
+}
+
+/* ============================================================================
+   Batch 1: Unified Luxury Modal Shell, Sticky Headers, 44x44 Close & Scroll Lock
+   ============================================================================ */
+html.modal-scroll-locked {
+  overflow: hidden !important;
+  overscroll-behavior: none;
+}
+
+body.modal-scroll-locked {
+  position: fixed !important;
+  left: 0;
+  right: 0;
+  width: 100%;
+  overflow: hidden !important;
+  padding-right: var(--scrollbar-comp, 0px);
+}
+
+.elite-modal-card {
+  display: flex;
+  flex-direction: column;
+  max-height: 92vh;
+  max-height: 92dvh;
+  width: 100%;
+  overflow: hidden;
+  border-radius: 1.5rem;
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.35);
+  position: relative;
+}
+
+#modal-content-box {
+  max-height: 100%;
+}
+
+.elite-modal-header h3,
+.elite-modal-header h4 {
+  max-width: 100%;
+}
+
+.confirm-close-row {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: -0.5rem;
+  margin-bottom: -0.75rem;
+}
+
+.elite-modal-header {
+  position: sticky;
+  top: 0;
+  z-index: 25;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.85rem 1.25rem;
+  background: rgba(255, 255, 255, 0.97);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+body.dark-mode .elite-modal-header:not(.is-light-header):not(.is-dark-header) {
+  background: rgba(19, 24, 35, 0.98) !important;
+  border-bottom-color: var(--border-strong) !important;
+}
+
+.elite-modal-header.is-light-header {
+  background: #FFFFFF !important;
+  color: #0F172A !important;
+  border-bottom: 2px solid #0F172A !important;
+}
+
+body.dark-mode #modal-backdrop .elite-modal-header.is-light-header,
+body.dark-mode #modal-backdrop .elite-modal-header.is-light-header h3,
+body.dark-mode #modal-backdrop .elite-modal-header.is-light-header h4,
+body.dark-mode #modal-backdrop .elite-modal-header.is-light-header > div > span,
+body.dark-mode #modal-backdrop .elite-modal-header.is-light-header .text-slate-900,
+body.dark-mode #modal-backdrop .elite-modal-header.is-light-header .text-slate-800 {
+  color: #0F172A !important;
+}
+
+body.dark-mode #modal-backdrop .elite-modal-header.is-light-header .text-slate-500,
+body.dark-mode #modal-backdrop .elite-modal-header.is-light-header .text-slate-600 {
+  color: #475569 !important;
+}
+
+body.dark-mode #modal-backdrop .elite-modal-header.is-light-header .bg-slate-100 {
+  background-color: #F1F5F9 !important;
+  color: #0F172A !important;
+  border-color: #CBD5E1 !important;
+}
+
+body.dark-mode #modal-backdrop .elite-modal-header.is-light-header .bg-blue-950 {
+  background-color: #172554 !important;
+  color: #FBBF24 !important;
+}
+
+body.dark-mode #modal-backdrop .elite-modal-header.is-light-header .bg-blue-950 span {
+  color: #FBBF24 !important;
+}
+
+.elite-modal-header.is-dark-header {
+  background: rgba(15, 23, 42, 0.98) !important;
+  color: #FFFFFF !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1) !important;
+}
+
+.elite-modal-subbar {
+  flex-shrink: 0;
+  z-index: 20;
+  padding: 0.65rem 1.25rem;
+  background: var(--bg-subtle);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.elite-modal-body {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  padding: 1.25rem;
+}
+
+/* Always 44x44px touch target, never squishes inside flex headers */
+.modal-close-btn {
+  width: 2.75rem;
+  height: 2.75rem;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  flex-shrink: 0;
+  border-radius: 9999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #F1F5F9;
+  color: #0F172A;
+  border: 1px solid #CBD5E1;
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
+  cursor: pointer;
+}
+
+.modal-close-btn:hover {
+  background: #E2E8F0;
+  border-color: var(--accent-border);
+  color: #0F172A;
+}
+
+.modal-close-btn:active {
+  transform: scale(0.95);
+}
+
+body.dark-mode .modal-close-btn:not(.is-light-surface),
+.modal-close-btn.is-dark-surface {
+  background: rgba(255, 255, 255, 0.08) !important;
+  color: #F3F4F6 !important;
+  border-color: rgba(255, 255, 255, 0.16) !important;
+}
+
+body.dark-mode .modal-close-btn:not(.is-light-surface):hover,
+.modal-close-btn.is-dark-surface:hover {
+  background: rgba(225, 29, 72, 0.24) !important;
+  color: #FDA4AF !important;
+  border-color: rgba(244, 63, 94, 0.45) !important;
+}
+
+.modal-close-btn.is-light-surface {
+  background: #F1F5F9 !important;
+  color: #0F172A !important;
+  border-color: #CBD5E1 !important;
+}
+
+.modal-close-btn.is-light-surface:hover {
+  background: #E2E8F0 !important;
+}
+
+.modal-back-btn {
+  min-height: 2.75rem;
+  padding: 0 0.85rem;
+  flex-shrink: 0;
+  border-radius: 0.75rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  font-size: 0.75rem;
+  font-weight: 800;
+  background: var(--bg-subtle);
+  color: var(--text-main);
+  border: 1px solid var(--border-subtle);
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.modal-back-btn:hover {
+  border-color: var(--accent-border);
+  color: var(--accent);
+}
+
+.modal-back-btn.is-light-surface {
+  background: #F1F5F9 !important;
+  color: #0F172A !important;
+  border-color: #CBD5E1 !important;
+}
+
+.modal-back-btn.is-light-surface:hover {
+  background: #E2E8F0 !important;
+}
+
+/* Car Details Quick Actions Strip (Zero clipping on 390px mobile & desktop) */
+.car-details-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.car-details-toolbar > * {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+/* Chat Advisor Backdrop (absorbs outside clicks without click-through) */
+.chat-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 44;
+  background: rgba(11, 14, 20, 0.28);
+  display: none;
+}
+
+.chat-backdrop.is-open {
+  display: block;
+}
+
+#chat-modal {
+  z-index: 45;
+}
+
+/* Command Center Tabs Strip */
+.cmd-tabs-strip {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  overflow-x: auto;
+  scroll-behavior: smooth;
+  scrollbar-width: thin;
+}
+
+.cmd-tabs-strip > button {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+@media (min-width: 1024px) {
+  .cmd-tabs-strip {
+    flex-wrap: wrap;
+    overflow-x: visible;
+  }
+}
+
+@media (max-width: 640px) {
+  .elite-modal-card {
+    max-height: 94vh;
+    max-height: 94dvh;
+    border-radius: 1.25rem;
+  }
+  .elite-modal-header {
+    padding: 0.65rem 0.85rem;
+    gap: 0.5rem;
+  }
+  .elite-modal-subbar {
+    padding: 0.55rem 0.85rem;
+  }
+  .elite-modal-body {
+    padding: 0.9rem;
+  }
+  .modal-back-btn {
+    padding: 0 0.65rem;
+    font-size: 0.72rem;
+  }
+}
+
+@media print {
+  html.modal-scroll-locked,
+  body.modal-scroll-locked {
+    position: static !important;
+    top: auto !important;
+    overflow: visible !important;
+    padding-right: 0 !important;
+  }
+  .elite-modal-card,
+  .elite-modal-body {
+    display: block !important;
+    max-height: none !important;
+    overflow: visible !important;
+    box-shadow: none !important;
+  }
+}
+
+/* ============================================================================
+   Batch 2: Enterprise Login, 3-Tier RBAC User Cards, Audit Logs & Price Filter
+   ============================================================================ */
+.login-hero-banner {
+  background: linear-gradient(135deg, #0B0E14 0%, #151C2B 100%);
+  border: 1px solid rgba(212, 175, 55, 0.28);
+  border-radius: 1.15rem;
+  padding: 1.25rem 1rem;
+  text-align: center;
+  color: #F8FAFC;
+  margin-bottom: 1.1rem;
+}
+
+.login-emblem {
+  width: 3.75rem;
+  height: 3.75rem;
+  border-radius: 1rem;
+  margin: 0 auto 0.65rem;
+  border: 2px solid rgba(212, 175, 55, 0.55);
+  box-shadow: 0 10px 24px -8px rgba(212, 175, 55, 0.45);
+  overflow: hidden;
+  background: #0B0E14;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.login-field-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.login-field-icon {
+  position: absolute;
+  right: 0.85rem;
+  color: var(--text-soft);
+  pointer-events: none;
+  display: inline-flex;
+  align-items: center;
+}
+
+.login-field-input {
+  width: 100%;
+  border: 1px solid var(--border-strong);
+  border-radius: 0.85rem;
+  padding: 0.78rem 2.6rem 0.78rem 2.85rem;
+  font-size: 0.82rem;
+  font-weight: 700;
+  background: var(--bg-subtle);
+  color: var(--text-main);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.login-field-input:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(200, 155, 60, 0.16);
+}
+
+.login-eye-btn {
+  position: absolute;
+  left: 0.25rem;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 0.65rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-soft);
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  transition: color 0.2s ease, background-color 0.2s ease;
+}
+
+.login-eye-btn:hover {
+  color: var(--accent);
+  background: rgba(200, 155, 60, 0.1);
+}
+
+.login-alert-box {
+  border-radius: 0.85rem;
+  padding: 0.7rem 0.85rem;
+  font-size: 0.75rem;
+  font-weight: 800;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  line-height: 1.5;
+}
+
+.login-alert-box.is-error {
+  background: rgba(225, 29, 72, 0.1);
+  border: 1px solid rgba(225, 29, 72, 0.32);
+  color: #BE123C;
+}
+
+body.dark-mode .login-alert-box.is-error {
+  background: rgba(225, 29, 72, 0.18);
+  color: #FDA4AF;
+}
+
+.login-alert-box.is-locked {
+  background: rgba(200, 155, 60, 0.14);
+  border: 1px solid rgba(200, 155, 60, 0.42);
+  color: #92400E;
+}
+
+body.dark-mode .login-alert-box.is-locked {
+  background: rgba(212, 175, 55, 0.16);
+  color: #FDE68A;
+}
+
+/* Granular Permission Checkboxes */
+.perm-checkbox-row {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.5rem 0.65rem;
+  border-radius: 0.7rem;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-subtle);
+  cursor: pointer;
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--text-main);
+  transition: border-color 0.2s ease;
+}
+
+.perm-checkbox-row:hover {
+  border-color: var(--accent-border);
+}
+
+.perm-checkbox-row input[type="checkbox"] {
+  width: 1rem;
+  height: 1rem;
+  accent-color: var(--accent);
+  flex-shrink: 0;
+  cursor: pointer;
+}
+
+/* Status & Role Badges (Light & Dark Mode Safe) */
+.rbac-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.2rem 0.55rem;
+  border-radius: 9999px;
+  font-size: 0.66rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.rbac-badge.is-active {
+  background: rgba(16, 185, 129, 0.14);
+  color: #047857;
+  border: 1px solid rgba(16, 185, 129, 0.32);
+}
+
+body.dark-mode .rbac-badge.is-active {
+  color: #6EE7B7;
+}
+
+.rbac-badge.is-suspended {
+  background: rgba(225, 29, 72, 0.14);
+  color: #BE123C;
+  border: 1px solid rgba(225, 29, 72, 0.32);
+}
+
+body.dark-mode .rbac-badge.is-suspended {
+  color: #FDA4AF;
+}
+
+.rbac-badge.is-manager {
+  background: var(--accent-soft);
+  color: #92671E;
+  border: 1px solid var(--accent-border);
+}
+
+body.dark-mode .rbac-badge.is-manager {
+  color: #D4AF37;
+}
+
+.rbac-badge.is-staff {
+  background: rgba(100, 116, 139, 0.12);
+  color: var(--text-muted);
+  border: 1px solid var(--border-subtle);
+}
+
+/* Price Tier Dropdown Pill in Filter Bar */
+.price-tier-select {
+  min-height: 2.25rem;
+  padding: 0.38rem 0.75rem;
+  border-radius: 9999px;
+  font-size: 0.73rem;
+  font-weight: 800;
+  border: 1px solid var(--accent-border);
+  background: var(--accent-soft);
+  color: var(--text-main);
+  cursor: pointer;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.price-tier-select:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
+body.dark-mode .price-tier-select {
+  background: rgba(212, 175, 55, 0.14) !important;
+  color: #F3F4F6 !important;
+  border-color: rgba(212, 175, 55, 0.4) !important;
+}
+
+/* Audit Log Entry Row */
+.audit-entry-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: 0.95rem;
+  padding: 0.75rem 0.9rem;
+  transition: border-color 0.2s ease;
+}
+
+.audit-entry-card:hover {
+  border-color: var(--accent-border);
+}
+
+.is-disabled-btn {
+  opacity: 0.5 !important;
+  cursor: not-allowed !important;
+}
+
+/* Account Action Buttons (High-Contrast Light & Dark Mode) */
+.btn-acc-suspend {
+  background: #FEF3C7;
+  color: #92400E;
+  border: 1px solid #FCD34D;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+.btn-acc-suspend:hover {
+  background: #FDE68A;
+}
+body.dark-mode .btn-acc-suspend {
+  background: rgba(212, 175, 55, 0.16) !important;
+  color: #FDE68A !important;
+  border-color: rgba(212, 175, 55, 0.45) !important;
+}
+body.dark-mode .btn-acc-suspend:hover {
+  background: rgba(212, 175, 55, 0.26) !important;
+}
+
+.btn-acc-activate {
+  background: #D1FAE5;
+  color: #065F46;
+  border: 1px solid #6EE7B7;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+.btn-acc-activate:hover {
+  background: #A7F3D0;
+}
+body.dark-mode .btn-acc-activate {
+  background: rgba(16, 185, 129, 0.18) !important;
+  color: #6EE7B7 !important;
+  border-color: rgba(16, 185, 129, 0.42) !important;
+}
+
+.btn-acc-delete {
+  background: #FFE4E6;
+  color: #BE123C;
+  border: 1px solid #FDA4AF;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+.btn-acc-delete:hover {
+  background: #FECDD3;
+}
+body.dark-mode .btn-acc-delete {
+  background: rgba(225, 29, 72, 0.18) !important;
+  color: #FDA4AF !important;
+  border-color: rgba(244, 63, 94, 0.42) !important;
+}
+
+/* ============================================================================
+   Batch 3: Financing Edge-Case Alerts, Cash Badges & Form Inline Validation
+   ============================================================================ */
+.gf-alert-box {
+  border-radius: 0.85rem;
+  padding: 0.65rem 0.85rem;
+  font-size: 0.74rem;
+  font-weight: 800;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  line-height: 1.55;
+}
+
+.gf-alert-box.is-warn {
+  background: #FEF3C7;
+  border: 1px solid #F59E0B;
+  color: #92400E;
+}
+
+body.dark-mode .gf-alert-box.is-warn {
+  background: rgba(212, 175, 55, 0.15) !important;
+  border-color: rgba(212, 175, 55, 0.45) !important;
+  color: #FDE68A !important;
+}
+
+.gf-alert-box.is-cash {
+  background: #D1FAE5;
+  border: 1px solid #34D399;
+  color: #065F46;
+}
+
+body.dark-mode .gf-alert-box.is-cash {
+  background: rgba(16, 185, 129, 0.16) !important;
+  border-color: rgba(16, 185, 129, 0.45) !important;
+  color: #6EE7B7 !important;
+}
+
+.gf-alert-box.is-info {
+  background: #EFF6FF;
+  border: 1px solid #93C5FD;
+  color: #1E3A8A;
+}
+
+body.dark-mode .gf-alert-box.is-info {
+  background: rgba(59, 130, 246, 0.16) !important;
+  border-color: rgba(96, 165, 250, 0.42) !important;
+  color: #BFDBFE !important;
+}
+
+.gf-cash-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.16rem 0.5rem;
+  border-radius: 9999px;
+  font-size: 0.68rem;
+  font-weight: 900;
+  background: #D1FAE5;
+  color: #065F46;
+  border: 1px solid #6EE7B7;
+}
+
+body.dark-mode .gf-cash-badge {
+  background: rgba(16, 185, 129, 0.2) !important;
+  color: #6EE7B7 !important;
+  border-color: rgba(16, 185, 129, 0.45) !important;
+}
+
+.form-inline-error {
+  border-radius: 0.85rem;
+  padding: 0.65rem 0.85rem;
+  font-size: 0.74rem;
+  font-weight: 800;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  line-height: 1.5;
+  background: #FFF1F2;
+  border: 1px solid #FDA4AF;
+  color: #BE123C;
+}
+
+body.dark-mode .form-inline-error,
+.glass-header .form-inline-error {
+  background: rgba(225, 29, 72, 0.2) !important;
+  border-color: rgba(244, 63, 94, 0.5) !important;
+  color: #FDA4AF !important;
+}
+
+.input-invalid {
+  border-color: #E11D48 !important;
+  box-shadow: 0 0 0 3px rgba(225, 29, 72, 0.16) !important;
+}
+
+.tradein-success-card {
+  background: #ECFDF5;
+  border: 1px solid #6EE7B7;
+  color: #065F46;
+  border-radius: 1rem;
+  padding: 1rem;
+}
+
+body.dark-mode .tradein-success-card {
+  background: rgba(16, 185, 129, 0.14) !important;
+  border-color: rgba(16, 185, 129, 0.4) !important;
+  color: #A7F3D0 !important;
+}
+
+/* ============================================================================
+   Batch 5: Live Connection Indicator (footer) & Update Banner
+   ============================================================================ */
+.net-status {
+  color: #475569;
+  max-width: calc(100% - 7.5rem);
+}
+
+body.dark-mode .net-status {
+  color: #CBD5E1;
+}
+
+.net-status-dot {
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 9999px;
+  background: #94A3B8;
+  box-shadow: 0 0 0 0 rgba(148, 163, 184, 0);
+}
+
+.net-status.is-online .net-status-dot {
+  background: #10B981;
+  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2);
+}
+
+.net-status.is-offline .net-status-dot {
+  background: #F59E0B;
+  box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.24);
+}
+
+.net-status.is-syncing .net-status-dot,
+.net-status.is-checking .net-status-dot {
+  background: #D4AF37;
+  animation: netPulse 1.2s ease-in-out infinite;
+}
+
+.net-status.is-offline #net-status-text {
+  color: #92400E;
+}
+
+body.dark-mode .net-status.is-offline #net-status-text {
+  color: #FDE68A;
+}
+
+@keyframes netPulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(212, 175, 55, 0.5); }
+  50% { box-shadow: 0 0 0 5px rgba(212, 175, 55, 0); }
+}
+
+.update-banner {
+  position: fixed;
+  right: 0.75rem;
+  left: 0.75rem;
+  bottom: 6.25rem;
+  z-index: 75;
+  max-width: 26rem;
+  margin-inline: auto;
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.7rem 0.85rem;
+  border-radius: 1rem;
+  background: #0B0E14;
+  color: #F3F4F6;
+  border: 1px solid rgba(212, 175, 55, 0.5);
+  box-shadow: 0 18px 40px -14px rgba(0, 0, 0, 0.6);
+  font-size: 0.75rem;
+  font-weight: 800;
+}
+
+@media (min-width: 640px) {
+  .update-banner {
+    bottom: 3.25rem;
+    left: auto;
+    right: 1.25rem;
+    margin-inline: 0;
+  }
+}
+
+.update-banner button {
+  min-height: 2.75rem;
+  padding: 0 0.9rem;
+  border-radius: 0.75rem;
+  background: #D4AF37;
+  color: #0B0E14;
+  font-weight: 900;
+  flex-shrink: 0;
+}
+
+/* ============================================================================
+   Batch 4: Mobile >= 44px Targets, Sticky Compare Table, Confirm Badge & Preview
+   ============================================================================ */
+.confirm-icon-badge {
+  width: 3rem;
+  height: 3rem;
+  border-radius: 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--accent-soft);
+  color: var(--accent);
+  border: 1px solid var(--accent-border);
+}
+
+.mobile-quick-cta-bar {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+@media (min-width: 768px) {
+  .mobile-quick-cta-bar {
+    display: none !important;
+  }
+}
+
+.mobile-quick-cta-btn {
+  min-height: 2.75rem;
+}
+
+.compare-actions-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+@media (min-width: 640px) {
+  .compare-actions-group {
+    flex-direction: row;
+    justify-content: center;
+  }
+}
+
+.mobile-nav-btn {
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.2rem;
+  padding: 0.25rem 0.4rem;
+  border-radius: 0.75rem;
+}
+
+.footer-contact-btn {
+  width: 2.75rem;
+  height: 2.75rem;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  border-radius: 0.75rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.2s ease, color 0.2s ease, transform 0.15s ease;
+  flex-shrink: 0;
+}
+
+.footer-contact-btn.is-call {
+  background: rgba(255, 255, 255, 0.1);
+  color: #E2E8F0;
+}
+
+.footer-contact-btn.is-call:hover {
+  background: #D4AF37;
+  color: #0B0E14;
+}
+
+.footer-contact-btn.is-whatsapp {
+  background: #1F5E48;
+  color: #FFFFFF;
+}
+
+.footer-contact-btn.is-whatsapp:hover {
+  background: #27755A;
+}
+
+/* Live Bank Proforma A4 Preview Paper Container */
+.bp-preview-scale {
+  min-width: 520px;
+}
+
+/* Sticky First-Column Comparison Table (RTL Smooth Horizontal Scroll on 390px) */
+.compare-table-wrap {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  border-radius: 1rem;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+}
+
+.compare-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  text-align: right;
+  font-size: 0.75rem;
+}
+
+.compare-table th,
+.compare-table td {
+  padding: 0.7rem 0.75rem;
+  border-bottom: 1px solid var(--border-subtle);
+  border-left: 1px solid var(--border-subtle);
+  vertical-align: middle;
+}
+
+.compare-table tr:last-child td {
+  border-bottom: 0;
+}
+
+.compare-table th:last-child,
+.compare-table td:last-child {
+  border-left: 0;
+}
+
+.compare-table th:first-child,
+.compare-table td:first-child {
+  position: sticky;
+  right: 0;
+  z-index: 2;
+  min-width: 112px;
+  max-width: 132px;
+  font-weight: 800;
+  background: #F8FAFC;
+  box-shadow: -4px 0 10px -6px rgba(15, 23, 42, 0.18);
+}
+
+.compare-table thead th {
+  background: #0F172A;
+  color: #FFFFFF;
+  border-color: #1E293B;
+}
+
+.compare-table thead th:first-child {
+  z-index: 3;
+  background: #0B0E14;
+  color: #F8FAFC;
+}
+
+.compare-table th:not(:first-child),
+.compare-table td:not(:first-child) {
+  min-width: 176px;
+}
+
+body.dark-mode .compare-table td:first-child {
+  background: #1A2130 !important;
+  color: #F3F4F6 !important;
+  box-shadow: -4px 0 12px -4px rgba(0, 0, 0, 0.55);
+}
+
+@media (min-width: 640px) {
+  .compare-table th:first-child,
+  .compare-table td:first-child {
+    min-width: 165px;
+    max-width: 195px;
   }
 }

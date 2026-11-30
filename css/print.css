@@ -1,17 +1,21 @@
 /* ============================================================================
-   Abu Bahaa Showroom - Standard A4 Portrait Print Stylesheet
+   Abu Bahaa Showroom - Standard A4 Portrait Print Stylesheet (v15)
    ============================================================================ */
 
 @page {
   size: A4 portrait;
-  margin: 10mm;
+  margin: 8mm;
 }
 
 @media print {
   html,
-  body {
+  body,
+  html.modal-scroll-locked,
+  body.modal-scroll-locked {
+    position: static !important;
+    top: auto !important;
     background: #ffffff !important;
-    color: #000000 !important;
+    color: #0f172a !important;
     margin: 0 !important;
     padding: 0 !important;
     width: 100% !important;
@@ -21,7 +25,7 @@
     print-color-adjust: exact !important;
   }
 
-  body > *:not(#modal-backdrop) {
+  body > *:not(#modal-backdrop):not(.print-container) {
     display: none !important;
   }
 
@@ -50,13 +54,59 @@
     max-width: 100% !important;
     max-height: none !important;
     margin: 0 auto !important;
-    padding: 16px !important;
+    padding: 12px !important;
     overflow: visible !important;
     box-shadow: none !important;
-    border-radius: 14px !important;
+    border-radius: 12px !important;
     background-color: #ffffff !important;
     color: #0f172a !important;
     box-sizing: border-box !important;
+  }
+
+  .elite-modal-card,
+  .elite-modal-body {
+    display: block !important;
+    max-height: none !important;
+    overflow: visible !important;
+    box-shadow: none !important;
+  }
+
+  .print-hide-dup,
+  .no-print {
+    display: none !important;
+  }
+
+  .print-only-block {
+    display: flex !important;
+  }
+
+  .inspection-progress-track {
+    background-color: #e2e8f0 !important;
+  }
+
+  .inspection-progress-fill {
+    background: linear-gradient(90deg, #a37b2a 0%, #c89b3c 65%, #dfb75a 100%) !important;
+  }
+
+  .text-accent {
+    color: #b0852c !important;
+  }
+
+  .bg-accent-soft {
+    background-color: #fdf8ec !important;
+  }
+
+  .border-accent-subtle {
+    border-color: rgba(200, 155, 60, 0.45) !important;
+  }
+
+  .doc-section,
+  .doc-signatures-3,
+  .printed-quote-summary,
+  .official-print-letterhead,
+  .official-print-footer {
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
   }
 
   body.dark-mode #printable-quote-area,
@@ -88,9 +138,5 @@
   body.dark-mode #printable-quote-area .text-blue-950,
   body.dark-mode #printable-quote-area .text-blue-900 {
     color: #1e3a8a !important;
-  }
-
-  .no-print {
-    display: none !important;
   }
 }

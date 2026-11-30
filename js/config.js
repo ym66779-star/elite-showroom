@@ -2,14 +2,13 @@
    Abu Bahaa Showroom - Configuration & Domain Constants (v9)
    ============================================================================ */
 
-// وضع التجربة الآمن:
-// true  = كل رسائل الواتساب تذهب لرقمك الشخصي (201066980075)
-// false = كل رسائل الواتساب تذهب لرقم معرض أبو بهاء الرسمي (201060970007)
-const SANDBOX_TEST_MODE = true;
-const MY_PERSONAL_TEST_PHONE = '201066980075';
+// وضع التشغيل الرسمي:
+// false = كل رسائل الواتساب للعملاء تذهب لرقم معرض أبو بهاء الرسمي (201060970007)
+//         ورسائل الإدارة للعملاء تذهب لرقم العميل الفعلي مباشرة
+const SANDBOX_TEST_MODE = false;
 const ABU_BAHAA_MAIN_PHONE = '201060970007';
 
-const DEFAULT_DEALER_PHONE = SANDBOX_TEST_MODE ? MY_PERSONAL_TEST_PHONE : ABU_BAHAA_MAIN_PHONE;
+const DEFAULT_DEALER_PHONE = ABU_BAHAA_MAIN_PHONE;
 const DEALER_BRAND_NAME = 'أبو بهاء لتجارة السيارات';
 const DEALER_ADDRESS = 'أسيوط الأزهر - شارع الـ14 عمارة - عمارة 9';
 const DEALER_PHONES_DISPLAY = '01060970007 - 01001446377 - 01091167083 - 01063764207';
@@ -117,17 +116,28 @@ const BODY_CATEGORIES = [
   { key: 'SUV', label: 'SUV', icon: '🚙' },
   { key: 'CROSSOVER', label: 'كروس أوفر', icon: '🛞' },
   { key: 'HATCHBACK', label: 'هاتشباك', icon: '🏎️' },
+  { key: 'COUPE', label: 'كوبيه', icon: '🚘' },
+  { key: 'FAMILY', label: 'عائلي', icon: '🚐' },
   { key: 'LUXURY', label: 'فارهة', icon: '👑' },
   { key: 'ECONOMY', label: 'اقتصادية', icon: '💰' }
+];
+
+const CAR_BODY_TYPES = [
+  { value: '', label: 'تحديد تلقائي حسب الموديل' },
+  { value: 'SEDAN', label: 'سيدان' },
+  { value: 'SUV', label: 'SUV (دفع رباعي)' },
+  { value: 'CROSSOVER', label: 'كروس أوفر' },
+  { value: 'HATCHBACK', label: 'هاتشباك' },
+  { value: 'COUPE', label: 'كوبيه' },
+  { value: 'FAMILY', label: 'عائلي (7 راكب)' }
 ];
 
 const QUICK_FILTERS = [
   { key: 'ALL', label: 'الكل' },
   { key: 'AVAILABLE', label: 'متاحة فوراً' },
-  { key: 'FABRIKA', label: '🛡️ فابريكة' },
-  { key: 'TOP_SCORE', label: '⭐ فحص +9.5' },
-  { key: 'DISCOUNT', label: '🔥 خصومات' },
-  { key: 'UNDER_2M', label: '💰 أقل من 2م' }
+  { key: 'FABRIKA', label: 'فابريكة' },
+  { key: 'TOP_SCORE', label: 'فحص +9.5' },
+  { key: 'DISCOUNT', label: 'خصومات' }
 ];
 
 const PAINT_STATUS_OPTIONS = [
@@ -157,9 +167,48 @@ const FINANCE_PARTNERS = [
   'إنستاباي InstaPay'
 ];
 
+const STAFF_PERMISSION_DEFS = [
+  { key: 'canAddCar', label: 'إضافة سيارات جديدة للمعرض' },
+  { key: 'canEditCar', label: 'تعديل بيانات السيارة والسعر (ضمن الحد المسموح)' },
+  { key: 'canChangeStatus', label: 'تغيير حالة السيارة (متاحة / محجوزة)' },
+  { key: 'canManageLeads', label: 'متابعة الحجوزات والمعاينات وطلبات الاستبدال والـ VIP' },
+  { key: 'canPrintDocs', label: 'طباعة البطاقات والشهادات وجدول السداد' }
+];
+
+const DEFAULT_STAFF_PERMISSIONS = {
+  canAddCar: true,
+  canEditCar: true,
+  canChangeStatus: true,
+  canManageLeads: true,
+  canPrintDocs: true
+};
+
 const DEFAULT_ADMINS = [
-  { username: 'admin', pass: 'Elite@2026#Secure', role: 'SuperAdmin', name: 'المدير العام' },
-  { username: 'yasser', pass: 'Yasser*99', role: 'Staff', name: 'يسري (مشرف المبيعات)' }
+  {
+    username: 'owner',
+    pass: 'Owner@Bahaa#2026',
+    role: 'Owner',
+    name: 'مالك النظام',
+    active: true,
+    isSystemOwner: true,
+    permissions: { ...DEFAULT_STAFF_PERMISSIONS }
+  },
+  {
+    username: 'manager',
+    pass: 'Bahaa@2026#Admin',
+    role: 'Manager',
+    name: 'المدير العام — أبو بهاء',
+    active: true,
+    permissions: { ...DEFAULT_STAFF_PERMISSIONS }
+  },
+  {
+    username: 'sales',
+    pass: 'Sales@2026#Pro',
+    role: 'Staff',
+    name: 'مشرف المبيعات',
+    active: true,
+    permissions: { ...DEFAULT_STAFF_PERMISSIONS }
+  }
 ];
 
 const DEFAULT_CARS_DATA = [
@@ -265,7 +314,6 @@ const DEFAULT_CARS_DATA = [
 
 window.EliteConfig = {
   SANDBOX_TEST_MODE,
-  MY_PERSONAL_TEST_PHONE,
   ABU_BAHAA_MAIN_PHONE,
   DEFAULT_DEALER_PHONE,
   DEALER_BRAND_NAME,
@@ -277,10 +325,13 @@ window.EliteConfig = {
   INSTALLMENT_PROGRAMS,
   BANK_GROUPS,
   BODY_CATEGORIES,
+  CAR_BODY_TYPES,
   QUICK_FILTERS,
   PAINT_STATUS_OPTIONS,
   CRM_STATUSES,
   FINANCE_PARTNERS,
+  STAFF_PERMISSION_DEFS,
+  DEFAULT_STAFF_PERMISSIONS,
   DEFAULT_ADMINS,
   DEFAULT_CARS_DATA
 };

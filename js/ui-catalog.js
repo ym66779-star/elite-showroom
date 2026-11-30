@@ -70,7 +70,16 @@ const UiIcons = {
     smartphone: '<rect width="14" height="20" x="5" y="2" rx="2" ry="2"/><path d="M12 18h.01"/>',
     laptop: '<path d="M20 16V7a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v9m16 0H4m16 0 1.28 2.55a1 1 0 0 1-.9 1.45H3.62a1 1 0 0 1-.9-1.45L4 16"/>',
     clipboardList: '<rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4"/><path d="M12 16h4"/><path d="M8 11h.01"/><path d="M8 16h.01"/>',
-    table: '<path d="M12 3v18"/><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18"/><path d="M3 15h18"/>'
+    table: '<path d="M12 3v18"/><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18"/><path d="M3 15h18"/>',
+    eyeOff: '<path d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49"/><path d="M14.084 14.158a3 3 0 0 1-4.242-4.242"/><path d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143"/><path d="m2 2 20 20"/>',
+    key: '<circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/>',
+    history: '<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/>',
+    shieldAlert: '<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="M12 8v4"/><path d="M12 16h.01"/>',
+    userCheck: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><polyline points="16 11 18 13 22 9"/>',
+    userX: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="17" x2="22" y1="8" y2="13"/><line x1="22" x2="17" y1="8" y2="13"/>',
+    refreshCw: '<path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/>',
+    logOut: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/>',
+    database: '<ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5V19A9 3 0 0 0 21 19V5"/><path d="M3 12A9 3 0 0 0 21 12"/>'
   },
 
   get(name, cls = 'w-4 h-4') {
@@ -102,6 +111,8 @@ const CatalogUI = {
     SUV: 'truck',
     CROSSOVER: 'compass',
     HATCHBACK: 'zap',
+    COUPE: 'car',
+    FAMILY: 'users',
     LUXURY: 'crown',
     ECONOMY: 'wallet'
   },
@@ -148,7 +159,31 @@ const CatalogUI = {
       }).join('');
   },
 
+  populatePriceTierDropdown() {
+    const sel = document.getElementById('filter-price-tier');
+    if (!sel) return;
+    const prev = sel.value || 'ALL';
+    if (sel.options.length <= 1) {
+      const opts = ['<option value="ALL">السعر الأقصى: كل الأسعار</option>'];
+      for (let val = 100000; val <= 5000000; val += 100000) {
+        let label = '';
+        if (val < 1000000) {
+          label = `أقل من ${val / 1000} ألف ج.م`;
+        } else {
+          const m = val / 1000000;
+          const mStr = Number.isInteger(m) ? String(m) : m.toFixed(1);
+          label = `أقل من ${mStr} مليون ج.م`;
+        }
+        opts.push(`<option value="${val}">${label}</option>`);
+      }
+      opts.push('<option value="OVER_5M">أكثر من 5 مليون ج.م</option>');
+      sel.innerHTML = opts.join('');
+    }
+    sel.value = prev;
+  },
+
   populateFilterDropdowns() {
+    this.populatePriceTierDropdown();
     const cars = CarRepository.getAllCars();
     const brandSelect = document.getElementById('filter-brand');
     const yearSelect = document.getElementById('filter-year');
@@ -235,7 +270,8 @@ const CatalogUI = {
 
     const searchQ = (document.getElementById('filter-search')?.value || '').trim();
     const sortBy = document.getElementById('sort-by-select')?.value || 'NEWEST';
-    const hasAnyFilter = count > 0 || Boolean(searchQ) || this.quickFilter !== 'ALL' || this.bodyCategory !== 'ALL' || sortBy !== 'NEWEST';
+    const priceTier = document.getElementById('filter-price-tier')?.value || 'ALL';
+    const hasAnyFilter = count > 0 || Boolean(searchQ) || this.quickFilter !== 'ALL' || this.bodyCategory !== 'ALL' || sortBy !== 'NEWEST' || priceTier !== 'ALL';
     const resetBtn = document.getElementById('reset-filters-btn');
     if (resetBtn) {
       resetBtn.classList.toggle('hidden', !hasAnyFilter);
@@ -279,6 +315,7 @@ const CatalogUI = {
     const fmp = document.getElementById('filter-max-price');
     const fmk = document.getElementById('filter-max-km');
     const sbs = document.getElementById('sort-by-select');
+    const fpt = document.getElementById('filter-price-tier');
 
     if (fs) fs.value = '';
     if (fb) fb.value = 'ALL';
@@ -286,6 +323,7 @@ const CatalogUI = {
     if (fmp) fmp.value = '';
     if (fmk) fmk.value = '';
     if (sbs) sbs.value = 'NEWEST';
+    if (fpt) fpt.value = 'ALL';
 
     this.quickFilter = 'ALL';
     this.bodyCategory = 'ALL';
@@ -300,53 +338,133 @@ const CatalogUI = {
 
   matchesBodyCategory(car, categoryKey) {
     if (!categoryKey || categoryKey === 'ALL') return true;
-    const text = `${car.brand} ${car.model} ${car.description}`.toLowerCase();
-    if (categoryKey === 'SUV') {
-      return /x5|x3|x6|suv|سبورتاج|توسان|راف|كادجار|تيجوان|كيا سبورتاج|دفع رباعي|جيب|شيروكي|برادو|فورتشنر|جلc|gle|q7|q5|cx-5|3008|5008|توريس|كوليوس/.test(text);
-    }
-    if (categoryKey === 'CROSSOVER') {
-      return /كروس|سبورتاج|توسان|كاشكاي|جوuke|كونا|كريتا|اكليبس|2008|c-hr|أرانو|تي روك|x1|x2|gla|q3/.test(text);
-    }
-    if (categoryKey === 'SEDAN') {
-      return /c200|c180|e200|كورولا|إلنترا|النترا|سيراتو|أوكتافيا|باسات|جيتا|لانسر|صني|سنترا|أوبترا|تيبو|أكسنت|ميجان|سيدان|320i|520i|a4|a6|كامري|أكورد|سيفيك|مازدا 3/.test(text);
-    }
-    if (categoryKey === 'HATCHBACK') {
-      return /هاتشباك|جولف|إبيزا|ليون|فيستا|فوكس|ياريس|سويفت|بيكانتو|i10|i20|بولو|أسترا|مازدا 3 هاتشباك/.test(text);
-    }
+    const explicitType = String(car.bodyType || '').trim().toUpperCase();
+    const text = normalizeArabicSearch(`${car.brand} ${car.model} ${car.description}`);
+
     if (categoryKey === 'LUXURY') {
-      return car.price >= 2800000 || /مرسيدس|بي إم دبليو|أودي|بورش|رنج روفر|لكزس|amg|m-sport/.test(text);
+      return car.price >= 2800000 || /مرسيدس|بي ام دبليو|اودي|بورش|رنج روفر|لكزس|amg|m-sport|bmw|mercedes|audi/.test(text);
     }
     if (categoryKey === 'ECONOMY') {
       return car.price <= 1650000;
     }
+
+    // Priority 1: Explicit car.bodyType saved from Admin Form
+    if (explicitType && ['SEDAN', 'SUV', 'CROSSOVER', 'HATCHBACK', 'COUPE', 'FAMILY'].includes(explicitType)) {
+      return explicitType === categoryKey;
+    }
+
+    // Priority 2: Smart normalized Arabic/Latin Regex fallback for legacy cars
+    if (categoryKey === 'SUV') {
+      return /x5|x3|x6|suv|سبورتاج|sportage|توسان|tucson|راف|كادجار|تيجوان|دفع رباعي|جيب|شيروكي|برادو|فورتشنر|glc|gle|q7|q5|cx-5|3008|5008|توريس|كوليوس|mg hs|mg rx5|hs|rx5/.test(text);
+    }
+    if (categoryKey === 'CROSSOVER') {
+      return /كروس|crossover|سبورتاج|sportage|توسان|tucson|كاشكاي|qashqai|juke|جوك|كونا|kona|كريتا|creta|اكليبس|eclipse|2008|c-hr|ارونا|arona|تي روك|t-roc|x1|x2|gla|q3|mg zs|zs|سيلتوس|كولراي/.test(text);
+    }
+    if (categoryKey === 'SEDAN') {
+      return /c200|c180|e200|كورولا|corolla|النترا|elantra|سيراتو|cerato|اوكتافيا|octavia|باسات|passat|جيتا|jetta|لانسر|lancer|صني|sunny|سنترا|sentra|اوبترا|optra|تيبو|tipo|اكسنت|accent|ميجان|megane|سيدان|sedan|320i|520i|a4|a6|كامري|camry|اكورد|accord|سيفيك|civic|مازدا 3|mg5|mg6|ارييزو|اريزو|لوجان|508|301/.test(text);
+    }
+    if (categoryKey === 'HATCHBACK') {
+      return /هاتشباك|hatchback|جولف|golf|ابيزا|ibiza|ليون|leon|فيستا|fiesta|فوكس|focus|ياريس|yaris|سويفت|swift|بيكانتو|picanto|i10|i20|بولو|polo|استرا|astra|سانديرو|كليو|ميني كوبر/.test(text);
+    }
+    if (categoryKey === 'COUPE') {
+      return /كوبيه|coupe|cla|cls|420i|430i|m4|a5|موستنج|mustang|كامارو|camaro|تشالنجر|challenger|سبورت باك|sportback/.test(text);
+    }
+    if (categoryKey === 'FAMILY') {
+      return /عائلي|عائليه|7 راكب|7 مقاعد|فان|mpv|ارتيكا|ertiga|اكس باندر|xpander|راش|rush|كودياك|kodiaq|سورينتو|sorento|5008|اوكافانجو|okavango|جلوري|glory|كارينز|carens|كابتيفا|captiva/.test(text);
+    }
     return true;
+  },
+
+  _buildCarSearchData(car) {
+    const bodyLabels = [];
+    const physicalKeys = ['SEDAN', 'SUV', 'CROSSOVER', 'HATCHBACK', 'COUPE', 'FAMILY'];
+    const labelMap = {
+      SEDAN: 'سيدان sedan',
+      SUV: 'suv دفع رباعي',
+      CROSSOVER: 'كروس اوفر crossover',
+      HATCHBACK: 'هاتشباك hatchback',
+      COUPE: 'كوبيه coupe',
+      FAMILY: 'عائلي 7 راكب family'
+    };
+    const explicitType = String(car.bodyType || '').trim().toUpperCase();
+    if (explicitType && labelMap[explicitType]) {
+      bodyLabels.push(labelMap[explicitType]);
+    } else {
+      physicalKeys.forEach(k => {
+        if (this.matchesBodyCategory(car, k)) bodyLabels.push(labelMap[k]);
+      });
+    }
+
+    const primaryText = normalizeArabicSearch([
+      car.brand,
+      car.model,
+      car.year,
+      car.id,
+      car.color,
+      car.bodyType,
+      bodyLabels.join(' ')
+    ].filter(Boolean).join(' '));
+
+    const fullText = normalizeArabicSearch([
+      primaryText,
+      car.paintStatus,
+      car.paintDetails,
+      car.description
+    ].filter(Boolean).join(' '));
+
+    return {
+      fullText,
+      words: fullText.split(/[\s\-_/.,()+|]+/).filter(Boolean),
+      primaryWords: primaryText.split(/[\s\-_/.,()+|]+/).filter(Boolean)
+    };
+  },
+
+  _matchesSearchTokens(car, searchTokens) {
+    if (!searchTokens.length) return true;
+    const { fullText, words, primaryWords } = this._buildCarSearchData(car);
+    return searchTokens.every(tok => {
+      if (tok.length >= 3) {
+        return fullText.includes(tok);
+      }
+      // Short Latin/numeric codes (e.g. "mg", "x5", "c2") match word prefixes cleanly
+      if (/^[a-z0-9]+$/.test(tok)) {
+        return words.some(w => w.startsWith(tok));
+      }
+      // Short Arabic tokens (e.g. "بي", "ام") must match whole words when combined,
+      // or primary car-identity prefixes when typed alone, preventing false substring hits like "ام" in "بالكامل".
+      if (searchTokens.length === 1) {
+        return primaryWords.some(w => w.startsWith(tok));
+      }
+      return words.includes(tok);
+    });
   },
 
   applyFilters() {
     const cars = CarRepository.getAllCars();
-    const q = (document.getElementById('filter-search')?.value || '').toLowerCase().trim();
+    const normalizedQ = normalizeArabicSearch(document.getElementById('filter-search')?.value || '');
+    const searchTokens = normalizedQ ? normalizedQ.split(' ').filter(Boolean) : [];
     const b = document.getElementById('filter-brand')?.value || 'ALL';
     const y = document.getElementById('filter-year')?.value || 'ALL';
 
-    const rawMaxP = (document.getElementById('filter-max-price')?.value ?? '').trim();
-    const rawMaxKm = (document.getElementById('filter-max-km')?.value ?? '').trim();
-    const maxP = (rawMaxP !== '' && !isNaN(Number(rawMaxP))) ? Number(rawMaxP) : Infinity;
-    const maxKm = (rawMaxKm !== '' && !isNaN(Number(rawMaxKm))) ? Number(rawMaxKm) : Infinity;
+    const rawMaxP = normalizeArabicDigits(document.getElementById('filter-max-price')?.value ?? '').trim();
+    const rawMaxKm = normalizeArabicDigits(document.getElementById('filter-max-km')?.value ?? '').trim();
+    const maxP = (rawMaxP !== '' && !isNaN(Number(rawMaxP))) ? Math.max(0, Number(rawMaxP)) : Infinity;
+    const maxKm = (rawMaxKm !== '' && !isNaN(Number(rawMaxKm))) ? Math.max(0, Number(rawMaxKm)) : Infinity;
     const sortBy = document.getElementById('sort-by-select')?.value || 'NEWEST';
+    const priceTier = document.getElementById('filter-price-tier')?.value || 'ALL';
 
-    if (q || b !== 'ALL' || y !== 'ALL' || rawMaxP !== '' || rawMaxKm !== '' || sortBy !== 'NEWEST') {
+    if (normalizedQ || b !== 'ALL' || y !== 'ALL' || rawMaxP !== '' || rawMaxKm !== '' || sortBy !== 'NEWEST' || priceTier !== 'ALL') {
       this._userInteracted = true;
     }
 
     const filtered = cars.filter(c => {
-      const matchesText = !q ||
-        c.brand.toLowerCase().includes(q) ||
-        c.model.toLowerCase().includes(q) ||
-        c.description.toLowerCase().includes(q) ||
-        c.paintStatus.toLowerCase().includes(q);
+      const matchesText = this._matchesSearchTokens(c, searchTokens);
       const matchesBrand = (b === 'ALL' || c.brand === b);
       const matchesYear = (y === 'ALL' || c.year === Number(y));
       const matchesPrice = (c.price <= maxP);
+      const matchesPriceTier = priceTier === 'ALL'
+        ? true
+        : (priceTier === 'OVER_5M' ? c.price > 5000000 : c.price <= Number(priceTier));
       const matchesKm = (c.mileageKm <= maxKm);
       const matchesBody = this.matchesBodyCategory(c, this.bodyCategory);
 
@@ -355,9 +473,8 @@ const CatalogUI = {
       if (this.quickFilter === 'FABRIKA') matchesQuick = c.paintStatus === 'فابريكة بالكامل';
       if (this.quickFilter === 'TOP_SCORE') matchesQuick = c.inspectionScore >= 9.5;
       if (this.quickFilter === 'DISCOUNT') matchesQuick = c.hasDiscount;
-      if (this.quickFilter === 'UNDER_2M') matchesQuick = c.price <= 2000000;
 
-      return matchesText && matchesBrand && matchesYear && matchesPrice && matchesKm && matchesBody && matchesQuick;
+      return matchesText && matchesBrand && matchesYear && matchesPrice && matchesPriceTier && matchesKm && matchesBody && matchesQuick;
     });
 
     if (sortBy === 'PRICE_ASC') filtered.sort((a, x) => a.price - x.price);
@@ -565,7 +682,7 @@ const CatalogUI = {
             <button type="button" onclick="event.stopPropagation(); App.shareCarNative('${carIdEsc}')" class="btn-luxury-outline w-10 h-10 rounded-xl flex items-center justify-center shrink-0" title="مشاركة السيارة" aria-label="مشاركة السيارة">
               ${UiIcons.get('share', 'w-4 h-4')}
             </button>
-            ${isAdmin ? `
+            ${isAdmin && AuthService.hasPermission('canEditCar') ? `
               <button type="button" onclick="event.stopPropagation(); App.openCarFormModal('${carIdEsc}')" class="btn-luxury-outline w-10 h-10 rounded-xl flex items-center justify-center shrink-0" title="تعديل السيارة" aria-label="تعديل السيارة">
                 ${UiIcons.get('pencil', 'w-4 h-4')}
               </button>

@@ -8,6 +8,8 @@ class CarModel {
     this.brand = String(data.brand || '').trim();
     this.model = String(data.model || '').trim();
     this.year = Number(data.year) || 2025;
+    this.bodyType = String(data.bodyType || '').trim().toUpperCase();
+    this.color = String(data.color || '').trim();
     this.price = Math.max(0, Number(data.price) || 0);
     this.oldPrice = Math.max(0, Number(data.oldPrice) || 0);
 
@@ -38,8 +40,8 @@ class CarModel {
 
     this.description = String(data.description || '').trim();
     const rawPhone = String(data.dealerPhone || DEFAULT_DEALER_PHONE).replace(/[^0-9]/g, '');
-    this.dealerPhone = (!rawPhone || rawPhone === '201000000001') ? DEFAULT_DEALER_PHONE : rawPhone;
-    this.maxInstallmentMonths = Math.min(120, Math.max(6, Number(data.maxInstallmentMonths) || 60));
+    this.dealerPhone = (!rawPhone || rawPhone === '201000000001' || rawPhone === '201066980075') ? DEFAULT_DEALER_PHONE : rawPhone;
+    this.maxInstallmentMonths = Math.min(120, Math.max(6, Number(data.maxInstallmentMonths) || 84));
 
     const rawViews = data.viewsCount !== undefined ? data.viewsCount : data.views;
     this.viewsCount = Math.max(0, Number(rawViews) || 0);

@@ -433,6 +433,134 @@ class CarRepository {
       FirebaseCloudService.deleteCrmDoc(id);
     }
   }
+
+  // Demo Snapshot Save / Read (Owner & Manager ONLY)
+  static getDemoSnapshot() {
+    const snap = SafeStorage.get(STORAGE_KEYS.DEMO_SNAPSHOT, null);
+    return (snap && typeof snap === 'object' && Array.isArray(snap.cars)) ? snap : null;
+  }
+
+  static saveDemoSnapshot(savedByName) {
+    const snapshot = {
+      savedAt: new Date().toLocaleString('ar-EG', {
+        year: 'numeric', month: '2-digit', day: '2-digit',
+        hour: '2-digit', minute: '2-digit', second: '2-digit'
+      }),
+      savedBy: savedByName || AuthService.getName(),
+      cars: SafeStorage.get(this.KEY, []),
+      soldCars: SafeStorage.get(this.SOLD_KEY, []),
+      reservations: SafeStorage.get(this.RESERVATIONS_KEY, []),
+      inspections: SafeStorage.get(this.INSPECTIONS_KEY, []),
+      tradeIns: SafeStorage.get(this.TRADEIN_KEY, []),
+      archivedTradeIns: SafeStorage.get(this.ARCHIVED_TRADEIN_KEY, []),
+      crmLeads: SafeStorage.get(this.CRM_KEY, []),
+      staffFavorites: SafeStorage.get(this.STAFF_FAVS_KEY, [])
+    };
+    SafeStorage.set(STORAGE_KEYS.DEMO_SNAPSHOT, snapshot);
+    return snapshot;
+  }
+}
+
+/* ============================================================================
+   Abu Bahaa Showroom - Immutable Audit Logs Service (Max 500 Entries)
+   ============================================================================ */
+class AuditService {
+  static KEY = STORAGE_KEYS.AUDIT_LOGS;
+  static MAX_ENTRIES = 500;
+
+  static ACTION_LABELS = {
+    LOGIN: 'تسجيل دخول',
+    LOGOUT: 'تسجيل خروج',
+    LOGIN_FAILED: 'محاولة دخول فاشلة',
+    LOGIN_BLOCKED: 'دخول محظور (حساب موقوف)',
+    CAR_ADD: 'إضافة سيارة',
+    CAR_EDIT: 'تعديل سيارة / سعر',
+    CAR_STATUS: 'تغيير حالة سيارة',
+    CAR_SELL: 'اعتماد بيع سيارة',
+    CAR_DELETE: 'حذف سيارة',
+    USER_ADD: 'إضافة حساب',
+    USER_EDIT: 'تعديل حساب / صلاحيات',
+    USER_STATUS: 'تفعيل / إيقاف حساب',
+    USER_RESET_PASS: 'إعادة تعيين كلمة المرور',
+    USER_DELETE: 'حذف حساب',
+    BACKUP_EXPORT: 'حفظ نسخة احتياطية',
+    BACKUP_RESTORE: 'استعادة نسخة احتياطية',
+    DEMO_SNAPSHOT: 'حفظ لقطة الديمو',
+    DEMO_RESTORE: 'استعادة لقطة الديمو',
+    DOC_PRINT: 'طباعة مستند رسمي'
+  };
+
+  static getActionLabel(actionType) {
+    return this.ACTION_LABELS[actionType] || String(actionType || 'نشاط');
+  }
+
+  static getAllLogs() {
+    const list = SafeStorage.get(this.KEY, []);
+    return Array.isArray(list) ? list : [];
+  }
+
+  static getLogsForCurrentUser() {
+    if (!window.AuthService || !AuthService.isLogged()) return [];
+    const all = this.getAllLogs();
+    if (AuthService.isOwner()) return all;
+    if (AuthService.isManager()) return all.filter(item => item.role === 'Staff');
+    return [];
+  }
+
+  static log(actionType, target = '', details = '', actorOverride = null) {
+    const session = window.AuthService ? AuthService.getSession() : null;
+    const actor = actorOverride || (session
+      ? { username: session.username, name: session.name, role: session.role }
+      : { username: 'system', name: 'النظام', role: 'System' });
+
+    const now = new Date();
+    const displayTime = now.toLocaleString('ar-EG', {
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit'
+    });
+
+    const entry = {
+      id: 'AUD-' + Date.now() + '-' + Math.floor(100 + Math.random() * 899),
+      timestamp: now.toISOString(),
+      displayTime,
+      username: String(actor.username || 'system'),
+      actorName: String(actor.name || 'النظام'),
+      role: String(actor.role || 'System'),
+      actionType: String(actionType || 'SYSTEM'),
+      target: String(target || '—'),
+      details: String(details || '')
+    };
+
+    const list = this.getAllLogs();
+    list.unshift(entry);
+    const trimmed = list.slice(0, this.MAX_ENTRIES);
+    SafeStorage.set(this.KEY, trimmed);
+
+    if (window.FirebaseCloudService && typeof FirebaseCloudService.syncAuditLogsToCloud === 'function') {
+      FirebaseCloudService.syncAuditLogsToCloud(trimmed);
+    }
+    return entry;
+  }
+
+  static mergeFromCloud(cloudLogs) {
+    if (!Array.isArray(cloudLogs) || cloudLogs.length === 0) return;
+    const local = this.getAllLogs();
+    const byId = new Map();
+    [...local, ...cloudLogs].forEach(entry => {
+      if (entry && entry.id) byId.set(entry.id, entry);
+    });
+    const merged = [...byId.values()]
+      .sort((a, b) => String(b.timestamp || '').localeCompare(String(a.timestamp || '')))
+      .slice(0, this.MAX_ENTRIES);
+    SafeStorage.set(this.KEY, merged);
+  }
 }
 
 window.CarRepository = CarRepository;
+window.AuditService = AuditService;
+window.logAuditEvent = (actionType, target, details, actorOverride) =>
+  AuditService.log(actionType, target, details, actorOverride);

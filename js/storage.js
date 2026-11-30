@@ -19,6 +19,9 @@ const STORAGE_KEYS = {
   DARK_MODE: 'elite_dark_mode_v1',
   CRM_LEADS: 'abu_bahaa_crm_leads_v1',
   STAFF_FAVS: 'abu_bahaa_staff_favs_v1',
+  AUDIT_LOGS: 'abu_bahaa_audit_logs_v1',
+  LOGIN_GUARD: 'abu_bahaa_login_guard_v1',
+  DEMO_SNAPSHOT: 'abu_bahaa_demo_snapshot_v1',
   WATCHLIST_PREFIX: 'elite_pro_wl_'
 };
 
@@ -105,13 +108,45 @@ function formatCurrency(val) {
 }
 
 function normalizePhoneForWhatsApp(phone) {
-  if (SANDBOX_TEST_MODE) return MY_PERSONAL_TEST_PHONE;
-  let clean = String(phone || DEFAULT_DEALER_PHONE).replace(/[^0-9]/g, '');
-  if (!clean || clean === '201000000001' || clean === '201066980075' || clean === '01066980075') {
+  let clean = String(phone || '').replace(/[^0-9]/g, '');
+  if (!clean || clean === '201000000001') {
     clean = DEFAULT_DEALER_PHONE;
   }
   if (clean.startsWith('01')) clean = '2' + clean;
+  if (clean.startsWith('0020')) clean = clean.slice(2);
   return clean;
+}
+
+function normalizeArabicDigits(str) {
+  return String(str ?? '')
+    .replace(/[٠-٩]/g, d => String(d.charCodeAt(0) - 0x0660))
+    .replace(/[۰-۹]/g, d => String(d.charCodeAt(0) - 0x06F0));
+}
+
+function normalizeArabicSearch(str) {
+  return normalizeArabicDigits(str)
+    .replace(/[\u064B-\u065F\u0670\u0640]/g, '')
+    .replace(/[أإآٱ]/g, 'ا')
+    .replace(/ة/g, 'ه')
+    .replace(/ى/g, 'ي')
+    .toLowerCase()
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function validateEgyptPhone(rawPhone) {
+  let clean = normalizeArabicDigits(rawPhone).replace(/[\s\-().+]+/g, '');
+  if (clean.startsWith('0020')) clean = '0' + clean.slice(4);
+  else if (clean.startsWith('20') && clean.length === 12) clean = '0' + clean.slice(2);
+
+  if (!/^01[0125]\d{8}$/.test(clean)) {
+    return {
+      valid: false,
+      normalized: '',
+      message: 'يرجى إدخال رقم موبايل مصري صحيح مكون من 11 رقماً (يبدأ بـ 010 أو 011 أو 012 أو 015).'
+    };
+  }
+  return { valid: true, normalized: clean, message: '' };
 }
 
 async function copyTextSilent(text) {
@@ -144,4 +179,7 @@ window.escapeHtml = escapeHtml;
 window.formatNumber = formatNumber;
 window.formatCurrency = formatCurrency;
 window.normalizePhoneForWhatsApp = normalizePhoneForWhatsApp;
+window.normalizeArabicDigits = normalizeArabicDigits;
+window.normalizeArabicSearch = normalizeArabicSearch;
+window.validateEgyptPhone = validateEgyptPhone;
 window.copyTextSilent = copyTextSilent;

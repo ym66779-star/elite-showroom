@@ -4,9 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>أبو بهاء لتجارة السيارات | أسيوط الأزهر</title>
-  <link rel="icon" type="image/jpeg" href="./logo.jpg?v=14" />
-  <link rel="apple-touch-icon" href="./logo.jpg?v=14" />
-  <link rel="manifest" href="./manifest.json?v=14" />
+  <link rel="icon" type="image/jpeg" href="./logo.jpg?v=15" />
+  <link rel="apple-touch-icon" href="./logo.jpg?v=15" />
+  <link rel="manifest" href="./manifest.json?v=15" />
   <meta name="theme-color" content="#F4F6F9" />
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -19,22 +19,22 @@
   <script defer src="https://www.gstatic.com/firebasejs/10.13.1/firebase-storage-compat.js"></script>
 
   <!-- ملفات التصميم المعيارية -->
-  <link rel="stylesheet" href="./css/tailwind.min.css?v=14" />
-  <link rel="stylesheet" href="./css/theme.css?v=14" />
-  <link rel="stylesheet" href="./css/components.css?v=14" />
-  <link rel="stylesheet" href="./css/print.css?v=14" />
+  <link rel="stylesheet" href="./css/tailwind.min.css?v=15" />
+  <link rel="stylesheet" href="./css/theme.css?v=15" />
+  <link rel="stylesheet" href="./css/components.css?v=15" />
+  <link rel="stylesheet" href="./css/print.css?v=15" />
 
   <!-- ملفات المنطق والواجهة بترتيب تحميل حتمي -->
-  <script defer src="./js/config.js?v=14"></script>
-  <script defer src="./js/storage.js?v=14"></script>
-  <script defer src="./js/models.js?v=14"></script>
-  <script defer src="./js/auth.js?v=14"></script>
-  <script defer src="./js/repository.js?v=14"></script>
-  <script defer src="./js/firebase.js?v=14"></script>
-  <script defer src="./js/ui-catalog.js?v=14"></script>
-  <script defer src="./js/ui-car-details.js?v=14"></script>
-  <script defer src="./js/ui-customer-modals.js?v=14"></script>
-  <script defer src="./js/app.js?v=14"></script>
+  <script defer src="./js/config.js?v=15"></script>
+  <script defer src="./js/storage.js?v=15"></script>
+  <script defer src="./js/models.js?v=15"></script>
+  <script defer src="./js/auth.js?v=15"></script>
+  <script defer src="./js/repository.js?v=15"></script>
+  <script defer src="./js/firebase.js?v=15"></script>
+  <script defer src="./js/ui-catalog.js?v=15"></script>
+  <script defer src="./js/ui-car-details.js?v=15"></script>
+  <script defer src="./js/ui-customer-modals.js?v=15"></script>
+  <script defer src="./js/app.js?v=15"></script>
 </head>
 <body class="min-h-screen flex flex-col pb-24 sm:pb-12">
 
@@ -119,14 +119,14 @@
   </header>
 
   <!-- القائمة الجانبية المنظمة للإدارة (Admin Drawer RTL) -->
-  <div id="admin-drawer-backdrop" class="admin-drawer-backdrop no-print" onclick="App.closeAdminDrawer()"></div>
+  <div id="admin-drawer-backdrop" class="admin-drawer-backdrop no-print"></div>
   <aside id="admin-drawer" class="admin-drawer no-print" aria-label="لوحة الإدارة">
-    <div class="px-4 py-3.5 border-b border-slate-800 flex items-center justify-between">
-      <div class="flex items-center gap-2">
-        <span class="text-accent inline-flex items-center justify-center"><svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="21" x2="14" y1="4" y2="4"/><line x1="10" x2="3" y1="4" y2="4"/><line x1="21" x2="12" y1="12" y2="12"/><line x1="8" x2="3" y1="12" y2="12"/><line x1="21" x2="16" y1="20" y2="20"/><line x1="12" x2="3" y1="20" y2="20"/><line x1="14" x2="14" y1="2" y2="6"/><line x1="8" x2="8" y1="10" y2="14"/><line x1="16" x2="16" y1="18" y2="22"/></svg></span>
-        <span class="font-black text-sm text-white">لوحة إدارة أبو بهاء</span>
+    <div class="px-4 py-3 border-b border-slate-800 flex items-center justify-between gap-2 shrink-0">
+      <div class="flex items-center gap-2 min-w-0">
+        <span class="text-accent inline-flex items-center justify-center shrink-0"><svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="21" x2="14" y1="4" y2="4"/><line x1="10" x2="3" y1="4" y2="4"/><line x1="21" x2="12" y1="12" y2="12"/><line x1="8" x2="3" y1="12" y2="12"/><line x1="21" x2="16" y1="20" y2="20"/><line x1="12" x2="3" y1="20" y2="20"/><line x1="14" x2="14" y1="2" y2="6"/><line x1="8" x2="8" y1="10" y2="14"/><line x1="16" x2="16" y1="18" y2="22"/></svg></span>
+        <span class="font-black text-sm text-white truncate">لوحة إدارة أبو بهاء</span>
       </div>
-      <button type="button" onclick="App.closeAdminDrawer()" aria-label="إغلاق لوحة الإدارة" class="bg-slate-800 hover:bg-slate-700 text-white w-8 h-8 rounded-xl font-black text-xs flex items-center justify-center transition"><svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
+      <button type="button" onclick="App.closeAdminDrawerNow()" aria-label="إغلاق لوحة الإدارة" class="modal-close-btn is-dark-surface"><svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
     </div>
     <div id="admin-drawer-body" class="flex-grow flex flex-col overflow-hidden"></div>
   </aside>
@@ -142,8 +142,8 @@
             <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg>
           </span>
           <div class="min-w-0">
-            <p class="text-[11px] sm:text-xs font-black text-slate-900 leading-tight">فحص هندسي 4 محاور</p>
-            <p class="text-[10px] text-slate-500 font-semibold truncate">شهادة معتمدة لكل سيارة</p>
+            <p class="text-[11px] sm:text-xs font-black text-slate-900 leading-snug">فحص هندسي 4 محاور</p>
+            <p class="text-[10px] text-slate-500 font-semibold leading-snug">شهادة معتمدة لكل سيارة</p>
           </div>
         </div>
 
@@ -152,8 +152,8 @@
             <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15.477 12.89 1.515 8.526a.5.5 0 0 1-.81.47l-3.58-2.687a1 1 0 0 0-1.197 0l-3.586 2.686a.5.5 0 0 1-.81-.469l1.514-8.526"/><circle cx="12" cy="8" r="6"/></svg>
           </span>
           <div class="min-w-0">
-            <p class="text-[11px] sm:text-xs font-black text-slate-900 leading-tight">ضمان فابريكة معتمد</p>
-            <p class="text-[10px] text-slate-500 font-semibold truncate">فحص دقيق لـ 6 مناطق</p>
+            <p class="text-[11px] sm:text-xs font-black text-slate-900 leading-snug">ضمان فابريكة معتمد</p>
+            <p class="text-[10px] text-slate-500 font-semibold leading-snug">فحص دقيق لـ 6 مناطق</p>
           </div>
         </div>
 
@@ -162,8 +162,8 @@
             <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="16" height="20" x="4" y="2" rx="2"/><line x1="8" x2="16" y1="6" y2="6"/><line x1="16" x2="16" y1="14" y2="18"/><path d="M16 10h.01"/><path d="M12 10h.01"/><path d="M8 10h.01"/><path d="M12 14h.01"/><path d="M8 14h.01"/><path d="M12 18h.01"/><path d="M8 18h.01"/></svg>
           </span>
           <div class="min-w-0">
-            <p class="text-[11px] sm:text-xs font-black text-slate-900 leading-tight">تقسيط حتى 60 شهراً</p>
-            <p class="text-[10px] text-slate-500 font-semibold truncate">بنكي أو بصورة البطاقة</p>
+            <p class="text-[11px] sm:text-xs font-black text-slate-900 leading-snug">فترة تقسيط حتى 7 سنوات (84 شهراً)</p>
+            <p class="text-[10px] text-slate-500 font-semibold leading-snug">بنكي أو بصورة البطاقة</p>
           </div>
         </div>
 
@@ -172,12 +172,24 @@
             <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg>
           </span>
           <div class="min-w-0">
-            <p class="text-[11px] sm:text-xs font-black text-slate-900 leading-tight">استبدال فوري</p>
-            <p class="text-[10px] text-slate-500 font-semibold truncate">تثمين عادل وتقسيط الفرق</p>
+            <p class="text-[11px] sm:text-xs font-black text-slate-900 leading-snug">استبدال فوري</p>
+            <p class="text-[10px] text-slate-500 font-semibold leading-snug">تثمين عادل وتقسيط الفرق</p>
           </div>
         </div>
       </div>
     </section>
+
+    <!-- شريط الإجراءات السريعة على الموبايل (استبدل سيارتك + حاسبة التمويل في متناول اليد) -->
+    <div class="mobile-quick-cta-bar">
+      <button id="mobile-tradein-cta-btn" type="button" onclick="App.openTradeInModal()" class="mobile-quick-cta-btn btn-luxury-accent rounded-2xl px-3 py-2.5 text-xs font-black flex items-center justify-center gap-1.5 shadow-sm">
+        <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg>
+        <span class="truncate">استبدل أو بع سيارتك</span>
+      </button>
+      <button id="mobile-finance-cta-btn" type="button" onclick="App.openGeneralFinanceModal()" class="mobile-quick-cta-btn btn-luxury-outline rounded-2xl px-3 py-2.5 text-xs font-black flex items-center justify-center gap-1.5 shadow-sm">
+        <svg class="w-4 h-4 shrink-0 text-accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="16" height="20" x="4" y="2" rx="2"/><line x1="8" x2="16" y1="6" y2="6"/><line x1="16" x2="16" y1="14" y2="18"/><path d="M16 10h.01"/><path d="M12 10h.01"/><path d="M8 10h.01"/><path d="M12 14h.01"/><path d="M8 14h.01"/><path d="M12 18h.01"/><path d="M8 18h.01"/></svg>
+        <span class="truncate">حاسبة التمويل</span>
+      </button>
+    </div>
 
     <!-- شريط البحث والفلاتر الموحد والمضغوط -->
     <section class="filter-shell p-3.5 sm:p-4 mb-5 space-y-3">
@@ -193,7 +205,11 @@
         </div>
 
         <div class="flex items-center gap-2 flex-wrap sm:flex-nowrap shrink-0">
-          <select id="sort-by-select" onchange="App.applyFilters()" class="border border-slate-200 rounded-xl px-3 py-2.5 text-xs font-black text-slate-800 bg-slate-50 focus:outline-none focus:border-[#C89B3C]">
+          <select id="filter-price-tier" onchange="App.applyFilters()" aria-label="السعر الأقصى" class="price-tier-select">
+            <option value="ALL">السعر الأقصى: كل الأسعار</option>
+          </select>
+
+          <select id="sort-by-select" onchange="App.applyFilters()" aria-label="ترتيب السيارات" class="border border-slate-200 rounded-xl px-3 py-2.5 text-xs font-black text-slate-800 bg-slate-50 focus:outline-none focus:border-[#C89B3C]">
             <option value="NEWEST">الأحدث بالمعرض</option>
             <option value="PRICE_ASC">السعر: الأقل للأعلى</option>
             <option value="PRICE_DESC">السعر: الأعلى للأقل</option>
@@ -372,11 +388,12 @@
             <h3 class="text-lg sm:text-xl font-black text-white">كن أول من يعلم بالسيارات الجديدة والعروض الحصرية</h3>
             <p class="text-xs text-slate-300 leading-relaxed">سجل اسمك ورقم واتساب والسيارة التي تبحث عنها، وسيقوم فريق مبيعات أبو بهاء لتجارة السيارات بإبلاغك فور وصولها قبل عرضها للجمهور.</p>
           </div>
-          <form id="vip-alerts-crm-form" onsubmit="App.submitVipAlertToCrm(event)" class="lg:col-span-7 grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
+          <form id="vip-alerts-crm-form" onsubmit="App.submitVipAlertToCrm(event)" novalidate class="lg:col-span-7 grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
+            <div id="alert-crm-error" class="hidden sm:col-span-3" role="alert"></div>
             <input id="alert-client-name" required type="text" placeholder="اسمك الكريم *" class="bg-[#0B0E14]/90 border border-white/15 rounded-xl px-3.5 py-3 text-white font-bold focus:outline-none focus:border-[#D4AF37]" />
-            <input id="alert-client-phone" required type="tel" placeholder="رقم الموبايل / واتساب *" class="bg-[#0B0E14]/90 border border-white/15 rounded-xl px-3.5 py-3 text-white font-mono font-bold focus:outline-none focus:border-[#D4AF37]" />
+            <input id="alert-client-phone" required type="tel" inputmode="tel" placeholder="رقم الموبايل (010xxxxxxxx) *" class="bg-[#0B0E14]/90 border border-white/15 rounded-xl px-3.5 py-3 text-white font-mono font-bold focus:outline-none focus:border-[#D4AF37]" />
             <input id="alert-client-car" type="text" placeholder="السيارة أو الميزانية المطلوبة..." class="bg-[#0B0E14]/90 border border-white/15 rounded-xl px-3.5 py-3 text-white font-bold focus:outline-none focus:border-[#D4AF37]" />
-            <button type="submit" class="sm:col-span-3 btn-luxury-accent font-black py-3 rounded-xl shadow-lg flex items-center justify-center gap-2 text-xs sm:text-sm">
+            <button id="alert-crm-submit-btn" type="submit" class="sm:col-span-3 btn-luxury-accent font-black py-3 rounded-xl shadow-lg flex items-center justify-center gap-2 text-xs sm:text-sm">
               <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
               <span>اشترك الآن في قائمة تنبيهات العروض والسيارات الجديدة</span>
             </button>
@@ -475,36 +492,36 @@
 
           <div class="md:col-span-5 space-y-2.5 text-xs">
             <h4 class="font-black text-[#D4AF37] text-sm mb-2 flex items-center gap-1.5"><svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg><span>تواصل مباشر مع إدارة المبيعات (اتصال / واتساب)</span></h4>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               <div class="footer-phone-card">
                 <span class="font-mono font-bold text-white tracking-wide">01060970007</span>
-                <div class="flex items-center gap-1.5">
-                  <a href="tel:01060970007" aria-label="اتصال 01060970007" title="اتصال هاتفي" class="w-7 h-7 rounded-lg bg-white/10 hover:bg-[#D4AF37] hover:text-[#0B0E14] text-slate-200 flex items-center justify-center transition"><svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg></a>
-                  <button type="button" onclick="App.whatsApp('01060970007', 'استفسار من الموقع الرسمي لمعرض أبو بهاء')" aria-label="واتساب 01060970007" title="مراسلة واتساب" class="w-7 h-7 rounded-lg bg-[#1F5E48] hover:bg-[#27755A] text-white flex items-center justify-center transition"><svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg></button>
+                <div class="flex items-center gap-2">
+                  <a href="tel:01060970007" aria-label="اتصال 01060970007" title="اتصال هاتفي" class="footer-contact-btn is-call"><svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg></a>
+                  <button type="button" onclick="App.whatsApp('01060970007', 'استفسار من الموقع الرسمي لمعرض أبو بهاء')" aria-label="واتساب 01060970007" title="مراسلة واتساب" class="footer-contact-btn is-whatsapp"><svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg></button>
                 </div>
               </div>
 
               <div class="footer-phone-card">
                 <span class="font-mono font-bold text-white tracking-wide">01001446377</span>
-                <div class="flex items-center gap-1.5">
-                  <a href="tel:01001446377" aria-label="اتصال 01001446377" title="اتصال هاتفي" class="w-7 h-7 rounded-lg bg-white/10 hover:bg-[#D4AF37] hover:text-[#0B0E14] text-slate-200 flex items-center justify-center transition"><svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg></a>
-                  <button type="button" onclick="App.whatsApp('01001446377', 'استفسار من الموقع الرسمي لمعرض أبو بهاء')" aria-label="واتساب 01001446377" title="مراسلة واتساب" class="w-7 h-7 rounded-lg bg-[#1F5E48] hover:bg-[#27755A] text-white flex items-center justify-center transition"><svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg></button>
+                <div class="flex items-center gap-2">
+                  <a href="tel:01001446377" aria-label="اتصال 01001446377" title="اتصال هاتفي" class="footer-contact-btn is-call"><svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg></a>
+                  <button type="button" onclick="App.whatsApp('01001446377', 'استفسار من الموقع الرسمي لمعرض أبو بهاء')" aria-label="واتساب 01001446377" title="مراسلة واتساب" class="footer-contact-btn is-whatsapp"><svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg></button>
                 </div>
               </div>
 
               <div class="footer-phone-card">
                 <span class="font-mono font-bold text-white tracking-wide">01091167083</span>
-                <div class="flex items-center gap-1.5">
-                  <a href="tel:01091167083" aria-label="اتصال 01091167083" title="اتصال هاتفي" class="w-7 h-7 rounded-lg bg-white/10 hover:bg-[#D4AF37] hover:text-[#0B0E14] text-slate-200 flex items-center justify-center transition"><svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg></a>
-                  <button type="button" onclick="App.whatsApp('01091167083', 'استفسار من الموقع الرسمي لمعرض أبو بهاء')" aria-label="واتساب 01091167083" title="مراسلة واتساب" class="w-7 h-7 rounded-lg bg-[#1F5E48] hover:bg-[#27755A] text-white flex items-center justify-center transition"><svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg></button>
+                <div class="flex items-center gap-2">
+                  <a href="tel:01091167083" aria-label="اتصال 01091167083" title="اتصال هاتفي" class="footer-contact-btn is-call"><svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg></a>
+                  <button type="button" onclick="App.whatsApp('01091167083', 'استفسار من الموقع الرسمي لمعرض أبو بهاء')" aria-label="واتساب 01091167083" title="مراسلة واتساب" class="footer-contact-btn is-whatsapp"><svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg></button>
                 </div>
               </div>
 
               <div class="footer-phone-card">
                 <span class="font-mono font-bold text-white tracking-wide">01063764207</span>
-                <div class="flex items-center gap-1.5">
-                  <a href="tel:01063764207" aria-label="اتصال 01063764207" title="اتصال هاتفي" class="w-7 h-7 rounded-lg bg-white/10 hover:bg-[#D4AF37] hover:text-[#0B0E14] text-slate-200 flex items-center justify-center transition"><svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg></a>
-                  <button type="button" onclick="App.whatsApp('01063764207', 'استفسار من الموقع الرسمي لمعرض أبو بهاء')" aria-label="واتساب 01063764207" title="مراسلة واتساب" class="w-7 h-7 rounded-lg bg-[#1F5E48] hover:bg-[#27755A] text-white flex items-center justify-center transition"><svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg></button>
+                <div class="flex items-center gap-2">
+                  <a href="tel:01063764207" aria-label="اتصال 01063764207" title="اتصال هاتفي" class="footer-contact-btn is-call"><svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg></a>
+                  <button type="button" onclick="App.whatsApp('01063764207', 'استفسار من الموقع الرسمي لمعرض أبو بهاء')" aria-label="واتساب 01063764207" title="مراسلة واتساب" class="footer-contact-btn is-whatsapp"><svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg></button>
                 </div>
               </div>
             </div>
@@ -526,42 +543,45 @@
   </main>
 
   <!-- شريط التنقل السفلي الذكي للموبايل -->
-  <nav class="fixed bottom-8 inset-x-3 sm:hidden bg-[#0B0E14]/95 text-white rounded-2xl shadow-2xl p-2 z-40 border border-white/10 flex justify-around items-center text-[11px] no-print">
-    <button type="button" onclick="App.resetFilters(); window.scrollTo({top:0, behavior:'smooth'})" class="flex flex-col items-center gap-1 text-[#D4AF37] font-bold p-1">
+  <nav class="fixed bottom-8 inset-x-3 sm:hidden bg-[#0B0E14]/95 text-white rounded-2xl shadow-2xl p-1.5 z-40 border border-white/10 flex justify-around items-center text-[11px] no-print">
+    <button type="button" onclick="App.resetFilters(); window.scrollTo({top:0, behavior:'smooth'})" class="mobile-nav-btn text-[#D4AF37] font-bold">
       <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
       <span>الرئيسية</span>
     </button>
-    <button type="button" onclick="App.openGeneralFinanceModal()" class="flex flex-col items-center gap-1 text-slate-200 font-bold p-1">
+    <button type="button" onclick="App.openGeneralFinanceModal()" class="mobile-nav-btn text-slate-200 font-bold">
       <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="16" height="20" x="4" y="2" rx="2"/><line x1="8" x2="16" y1="6" y2="6"/><line x1="16" x2="16" y1="14" y2="18"/><path d="M16 10h.01"/><path d="M12 10h.01"/><path d="M8 10h.01"/><path d="M12 14h.01"/><path d="M8 14h.01"/><path d="M12 18h.01"/><path d="M8 18h.01"/></svg>
       <span>التمويل</span>
     </button>
-    <button type="button" onclick="App.openCompareModal()" class="flex flex-col items-center gap-1 text-slate-200 font-bold p-1">
+    <button type="button" onclick="App.openCompareModal()" class="mobile-nav-btn text-slate-200 font-bold">
       <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="M7 21h10"/><path d="M12 3v18"/><path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2"/></svg>
       <span class="whitespace-nowrap">المقارنة (<span id="m-compare-count" class="text-[#D4AF37] font-black">0</span>)</span>
     </button>
-    <button type="button" onclick="App.openClientFavModal()" class="flex flex-col items-center gap-1 text-slate-200 font-bold p-1">
+    <button type="button" onclick="App.openClientFavModal()" class="mobile-nav-btn text-slate-200 font-bold">
       <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
       <span class="whitespace-nowrap">المفضلة (<span id="m-fav-count" class="text-[#D4AF37] font-black">0</span>)</span>
     </button>
-    <button type="button" onclick="App.toggleChat()" class="flex flex-col items-center gap-1 text-[#D4AF37] font-bold p-1">
+    <button type="button" data-chat-toggle="true" onclick="App.toggleChat()" class="mobile-nav-btn text-[#D4AF37] font-bold">
       <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M2 14h2"/><path d="M20 14h2"/><path d="M15 13v2"/><path d="M9 13v2"/></svg>
       <span>المستشار</span>
     </button>
   </nav>
 
   <!-- زر الشات والمستشار الذكي للابتوب -->
-  <button id="floating-chat-btn" type="button" onclick="App.toggleChat()" class="hidden sm:flex fixed bottom-12 right-5 bg-[#0B0E14] hover:bg-[#131823] text-[#D4AF37] w-14 h-14 rounded-full shadow-2xl items-center justify-center z-40 transition transform hover:scale-105 border border-[#D4AF37]/60 no-print" title="مستشار أبو بهاء الذكي" aria-label="مستشار أبو بهاء الذكي">
+  <button id="floating-chat-btn" data-chat-toggle="true" type="button" onclick="App.toggleChat()" class="hidden sm:flex fixed bottom-12 right-5 bg-[#0B0E14] hover:bg-[#131823] text-[#D4AF37] w-14 h-14 rounded-full shadow-2xl items-center justify-center z-40 transition transform hover:scale-105 border border-[#D4AF37]/60 no-print" title="مستشار أبو بهاء الذكي" aria-label="مستشار أبو بهاء الذكي">
     <svg class="w-6 h-6 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>
   </button>
 
+  <!-- خلفية نافذة المستشار الذكي (تمنع الضغط على العناصر الخلفية وتغلق النافذة فوراً) -->
+  <div id="chat-backdrop" class="chat-backdrop no-print" onclick="App.toggleChat(false)"></div>
+
   <!-- نافذة المستشار الذكي -->
   <div id="chat-modal" class="fixed bottom-24 sm:bottom-28 right-3 left-3 sm:left-auto sm:right-5 bg-white sm:w-96 rounded-2xl shadow-2xl border border-slate-200 hidden flex-col z-40 overflow-hidden no-print">
-    <div class="glass-header text-white p-3.5 flex justify-between items-center">
-      <div>
-        <h3 class="font-black text-sm flex items-center gap-1.5"><svg class="w-4 h-4 text-[#D4AF37] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M2 14h2"/><path d="M20 14h2"/><path d="M15 13v2"/><path d="M9 13v2"/></svg><span>مستشار أبو بهاء الذكي</span></h3>
-        <p class="text-[10px] text-slate-300">تحليل فوري للميزانية وترشيح كاش أو تقسيط</p>
+    <div class="glass-header text-white p-3.5 flex justify-between items-center gap-2 shrink-0">
+      <div class="min-w-0">
+        <h3 class="font-black text-sm flex items-center gap-1.5"><svg class="w-4 h-4 text-[#D4AF37] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M2 14h2"/><path d="M20 14h2"/><path d="M15 13v2"/><path d="M9 13v2"/></svg><span class="truncate">مستشار أبو بهاء الذكي</span></h3>
+        <p class="text-[10px] text-slate-300 truncate">تحليل فوري للميزانية وترشيح كاش أو تقسيط</p>
       </div>
-      <button type="button" onclick="App.toggleChat(false)" aria-label="إغلاق المساعد" class="bg-white/10 hover:bg-white/20 text-white w-7 h-7 rounded-full font-bold text-xs flex items-center justify-center"><svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
+      <button type="button" onclick="App.toggleChat(false)" aria-label="إغلاق المساعد" class="modal-close-btn is-dark-surface"><svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
     </div>
     <div id="chat-messages" class="p-3.5 h-72 overflow-y-auto space-y-3 bg-slate-50 text-xs font-medium flex flex-col custom-scroll">
       <div class="bg-slate-200/70 text-slate-900 p-3 rounded-2xl rounded-tr-none max-w-[90%] self-start shadow-sm leading-relaxed">
@@ -578,13 +598,13 @@
   </div>
 
   <!-- حاوية النوافذ المنبثقة الرئيسية -->
-  <div id="modal-backdrop" class="fixed inset-0 bg-slate-950/75 backdrop-blur-sm hidden items-center justify-center z-50 p-2 sm:p-4 overflow-y-auto">
-    <div id="modal-content-box" class="w-full flex justify-center my-auto"></div>
+  <div id="modal-backdrop" class="fixed inset-0 bg-slate-950/75 backdrop-blur-sm hidden items-center justify-center z-50 p-2 sm:p-4 overflow-hidden">
+    <div id="modal-content-box" class="w-full flex justify-center items-center my-auto"></div>
   </div>
 
   <!-- نافذة التأكيد الأمني -->
-  <div id="confirm-backdrop" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm hidden items-center justify-center z-[60] p-4 no-print">
-    <div id="confirm-content-box" class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl text-center space-y-4 border border-slate-200"></div>
+  <div id="confirm-backdrop" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm hidden items-center justify-center z-[60] p-4 overflow-hidden no-print">
+    <div id="confirm-content-box" class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl text-center space-y-4 border border-slate-200 relative"></div>
   </div>
 
   <!-- إشعارات Toast -->
@@ -593,11 +613,12 @@
   <!-- شريط الحالة السفلي النظيف -->
   <footer class="status-footer-bar fixed bottom-0 inset-x-0 z-30 shadow-sm no-print">
     <div class="max-w-7xl mx-auto px-4 h-8 flex items-center justify-between text-[10px]">
-      <span class="flex items-center gap-1.5">
-        <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-        <span>أبو بهاء لتجارة السيارات — متصل</span>
+      <span id="net-status-wrap" class="net-status is-checking flex items-center gap-1.5 min-w-0" role="status" aria-live="polite">
+        <span id="net-status-dot" class="net-status-dot shrink-0"></span>
+        <span class="hidden md:inline shrink-0">أبو بهاء لتجارة السيارات —</span>
+        <span id="net-status-text" class="truncate font-bold">جاري الاتصال...</span>
       </span>
-      <span id="footer-session-info" class="font-bold text-accent">وضع تصفح العميل</span>
+      <span id="footer-session-info" class="font-bold text-accent shrink-0 whitespace-nowrap">وضع تصفح العميل</span>
     </div>
   </footer>
 
