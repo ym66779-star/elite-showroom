@@ -2,6 +2,11 @@
    Abu Bahaa Showroom - Configuration & Domain Constants (v9)
    ============================================================================ */
 
+// شارة النسخة التجريبية (Demo):
+// true  = إظهار شارة «نسخة عرض تجريبية (Demo)» في الفوتر وشريط الحالة السفلي
+// false = إخفاؤها فوراً عند التسليم النهائي للعميل
+const DEMO_BADGE_ENABLED = true;
+
 // وضع التشغيل الرسمي:
 // false = كل رسائل الواتساب للعملاء تذهب لرقم معرض أبو بهاء الرسمي (201060970007)
 //         ورسائل الإدارة للعملاء تذهب لرقم العميل الفعلي مباشرة
@@ -312,7 +317,9 @@ const DEFAULT_CARS_DATA = [
   }
 ];
 
+window.DEMO_BADGE_ENABLED = DEMO_BADGE_ENABLED;
 window.EliteConfig = {
+  DEMO_BADGE_ENABLED,
   SANDBOX_TEST_MODE,
   ABU_BAHAA_MAIN_PHONE,
   DEFAULT_DEALER_PHONE,

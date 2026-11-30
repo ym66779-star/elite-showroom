@@ -17,7 +17,7 @@ class PrintEngine {
   }
 
   static getCssHref(fileName) {
-    const v = (window.LazyModules && window.LazyModules.VERSION) ? window.LazyModules.VERSION : '15';
+    const v = (window.LazyModules && window.LazyModules.VERSION) ? window.LazyModules.VERSION : '16';
     return new URL(`./css/${fileName}?v=${v}`, window.location.href).href;
   }
 

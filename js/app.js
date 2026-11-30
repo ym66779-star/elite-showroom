@@ -4,7 +4,7 @@
 
 /* Lazy loader: admin drawer/tools and the print engine are fetched only when needed (perf) */
 const LazyModules = {
-  VERSION: '15',
+  VERSION: '16',
   GROUPS: {
     print: ['print-engine'],
     admin: ['print-engine', 'ui-admin-drawer', 'ui-admin-tools']
@@ -47,6 +47,16 @@ window.App = {
       const dmIcon = document.getElementById('dark-mode-icon');
       if (dmIcon) dmIcon.textContent = 'الوضع النهاري';
     }
+
+    // Toggle Demo badges from single flag in js/config.js (DEMO_BADGE_ENABLED)
+    const showDemoBadge = Boolean(
+      window.EliteConfig && typeof window.EliteConfig.DEMO_BADGE_ENABLED === 'boolean'
+        ? window.EliteConfig.DEMO_BADGE_ENABLED
+        : (typeof DEMO_BADGE_ENABLED !== 'undefined' && DEMO_BADGE_ENABLED)
+    );
+    document.querySelectorAll('[data-demo-badge]').forEach(el => {
+      el.classList.toggle('hidden', !showDemoBadge);
+    });
 
     const sharedCarParam = new URLSearchParams(window.location.search).get('car');
     if (sharedCarParam) {
@@ -503,7 +513,7 @@ if ('serviceWorker' in navigator) {
 
   window.addEventListener('load', async () => {
     try {
-      const reg = await navigator.serviceWorker.register('./sw.js?v=15', { updateViaCache: 'none' });
+      const reg = await navigator.serviceWorker.register('./sw.js?v=16', { updateViaCache: 'none' });
       if (reg && reg.update) reg.update();
       // Re-check for a new Service Worker whenever the installed app returns to the foreground
       document.addEventListener('visibilitychange', () => {
