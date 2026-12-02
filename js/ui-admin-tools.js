@@ -935,7 +935,7 @@ const AdminToolsUI = {
         dealer: DEALER_BRAND_NAME,
         exportedAt: new Date().toISOString(),
         exportedBy: AuthService.getName(),
-        version: 'v17'
+        version: 'v18'
       },
       cars: SafeStorage.get(CarRepository.KEY, []),
       soldCars: SafeStorage.get(CarRepository.SOLD_KEY, []),

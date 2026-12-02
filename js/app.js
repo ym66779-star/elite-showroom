@@ -4,7 +4,7 @@
 
 /* Lazy loader: admin drawer/tools and the print engine are fetched only when needed (perf) */
 const LazyModules = {
-  VERSION: '17',
+  VERSION: '18',
   GROUPS: {
     print: ['print-engine'],
     admin: ['print-engine', 'ui-admin-drawer', 'ui-admin-tools']
@@ -513,7 +513,7 @@ if ('serviceWorker' in navigator) {
 
   window.addEventListener('load', async () => {
     try {
-      const reg = await navigator.serviceWorker.register('./sw.js?v=17', { updateViaCache: 'none' });
+      const reg = await navigator.serviceWorker.register('./sw.js?v=18', { updateViaCache: 'none' });
       if (reg && reg.update) reg.update();
       // Re-check for a new Service Worker whenever the installed app returns to the foreground
       document.addEventListener('visibilitychange', () => {

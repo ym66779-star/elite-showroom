@@ -1,13 +1,13 @@
 /* ============================================================================
-   Abu Bahaa Showroom - Service Worker v17
+   Abu Bahaa Showroom - Service Worker v18
    - Single precise static cache (one entry per file, query strings normalized away)
    - Network-First with 4s timeout for same-origin app files (instant cache fallback on slow mobile)
    - Firestore / Firebase / QR / any API traffic is NEVER cached
    - Small separate runtime cache (fonts + images only) so the offline demo keeps its look
-   - Old caches (v1..v16 and anything unknown) are deleted on activate
+   - Old caches (v1..v17 and anything unknown) are deleted on activate
    ============================================================================ */
 
-const SW_VERSION = 'v17';
+const SW_VERSION = 'v18';
 const STATIC_CACHE = `abu-bahaa-showroom-${SW_VERSION}`;
 const RUNTIME_CACHE = `abu-bahaa-runtime-${SW_VERSION}`;
 const NETWORK_TIMEOUT_MS = 4000;
@@ -74,7 +74,7 @@ self.addEventListener('install', (event) => {
   );
 });
 
-// 2. Activate: delete every cache that is not the current v17 pair, then take control
+// 2. Activate: delete every cache that is not the current v18 pair, then take control
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     (async () => {
